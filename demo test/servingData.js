@@ -10,7 +10,7 @@ function currentMealSlot() {
 }
 
 export const DEMO_SERVING = {
-  patientName: 'Meera Iyer',
+  patientName: 'Sharvayu Zade',
   bed: '08',
   ward: 'Ward 4C',
   dabbaNumber: 'D-24',

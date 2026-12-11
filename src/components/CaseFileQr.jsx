@@ -31,7 +31,7 @@ export default function CaseFileQr({ patientId, accessToken, patientName, ward, 
           <p className="muted">
             {hospitalId} · {ward} Bed {bed}
           </p>
-          <p className="muted tiny">Wristband: {wristbandId || '—'}</p>
+          <p className="muted tiny">{wristbandId || '—'}</p>
           <p className="muted tiny">Token: {token.slice(0, 8)}…</p>
           <p className="casefile-url muted tiny">{url}</p>
         </div>

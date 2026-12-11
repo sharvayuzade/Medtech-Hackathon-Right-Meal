@@ -1928,22 +1928,24 @@
   margin: 0 auto;
   padding: 0;
   align-self: end;
+  justify-self: stretch;
 }
 
 .login-nutrition-banner {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.65rem 0.9rem;
+  gap: 0.75rem 1rem;
+  width: 100%;
   min-height: 0;
-  height: clamp(96px, 16vh, 128px);
+  height: clamp(102px, 17vh, 132px);
   overflow: hidden;
   border-radius: 18px;
   background: linear-gradient(105deg, #fff 0%, var(--soft-mint) 55%, #dff0eb 100%);
   border: 1px solid rgba(14, 143, 134, 0.1);
   box-shadow: 0 12px 28px rgba(10, 47, 44, 0.08);
-  padding: 0.55rem 0.85rem 0.55rem 0.55rem;
+  padding: 0.6rem 1.1rem 0.6rem 0.6rem;
 }
 
 .login-nutrition-media {
@@ -1981,12 +1983,18 @@
 
 .login-nutrition-copy {
   min-width: 0;
-  padding-right: 0.5rem;
+  width: 100%;
+  padding-right: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
 }
 
 .login-nutrition-kicker {
   display: inline-flex;
-  margin: 0 0 0.25rem;
+  align-self: flex-start;
+  margin: 0;
   padding: 0.18rem 0.55rem;
   border-radius: 999px;
   font-size: 0.58rem;
@@ -1997,20 +2005,26 @@
   background: rgba(14, 143, 134, 0.12);
 }
 
+.login-nutrition-slide {
+  width: 100%;
+}
+
 .login-nutrition-slide h3 {
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.15rem;
   font-family: var(--font-display);
-  font-size: clamp(1rem, 2.2vh, 1.35rem);
+  font-size: clamp(1.05rem, 2.3vh, 1.4rem);
   letter-spacing: -0.02em;
   color: var(--midnight-teal);
+  width: 100%;
 }
 
 .login-nutrition-slide p {
   margin: 0;
-  font-size: clamp(0.75rem, 1.5vh, 0.88rem);
+  font-size: clamp(0.78rem, 1.55vh, 0.92rem);
   line-height: 1.35;
   color: var(--ink-muted);
-  max-width: 52ch;
+  width: 100%;
+  max-width: none;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -2026,19 +2040,24 @@
 }
 
 .login-nutrition-bullets {
-  margin: 0.3rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 0.7rem;
   font-weight: 600;
   color: rgba(10, 47, 44, 0.55);
+  width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .login-nutrition-pulse {
-  color: rgba(14, 143, 134, 0.35);
-  width: clamp(56px, 8vh, 84px);
-  margin-right: 0.2rem;
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-58%);
+  color: rgba(14, 143, 134, 0.28);
+  width: clamp(52px, 7.5vh, 78px);
+  pointer-events: none;
 }
 
 .login-nutrition-pulse svg {
@@ -2048,7 +2067,7 @@
 
 .login-nutrition-banner .login-fact-dots {
   position: absolute;
-  right: 0.75rem;
+  right: 0.85rem;
   bottom: 0.4rem;
   left: auto;
   transform: none;
@@ -2104,9 +2123,7 @@
 }
 
 @media (max-height: 760px) {
-  .login-role-card-desc,
-  .login-nutrition-bullets,
-  .login-nutrition-pulse {
+  .login-role-card-desc {
     display: none;
   }
 
@@ -2115,7 +2132,11 @@
   }
 
   .login-nutrition-banner {
-    height: clamp(84px, 14vh, 104px);
+    height: clamp(92px, 15vh, 112px);
+  }
+
+  .login-nutrition-copy {
+    padding-right: 3.25rem;
   }
 }
 
@@ -2129,12 +2150,8 @@
     display: none;
   }
 
-  .login-nutrition-banner {
-    grid-template-columns: auto 1fr;
-  }
-
   .login-nutrition-pulse {
-    display: none;
+    opacity: 0.2;
   }
 
   .login-flow {

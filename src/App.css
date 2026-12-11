@@ -3125,8 +3125,11 @@
 .patient-meal-tabs {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.45rem;
-  margin-bottom: 1rem;
+  margin: 0 auto 1rem;
+  max-width: 42rem;
+  width: 100%;
 }
 
 .patient-meal-tabs button {
@@ -3167,6 +3170,9 @@
 
 .patient-meal-panel {
   max-width: 42rem;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
   animation: patient-panel-in 0.28s ease;
 }
 

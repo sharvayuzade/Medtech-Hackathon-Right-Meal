@@ -1588,7 +1588,7 @@
   opacity: 0;
   transform: scale(1.08);
   transition: opacity 1.6s ease, transform 8s ease;
-  filter: saturate(1.08) contrast(1.12) brightness(0.72);
+  filter: saturate(1.06) contrast(1.06) brightness(0.92);
 }
 
 .login-food-slide.is-active {
@@ -1602,12 +1602,12 @@
   background:
     linear-gradient(
       180deg,
-      rgba(10, 47, 44, 0.45) 0%,
-      rgba(10, 47, 44, 0.28) 32%,
-      rgba(10, 47, 44, 0.22) 55%,
-      rgba(10, 47, 44, 0.48) 100%
+      rgba(10, 47, 44, 0.28) 0%,
+      rgba(10, 47, 44, 0.14) 34%,
+      rgba(10, 47, 44, 0.12) 58%,
+      rgba(10, 47, 44, 0.32) 100%
     ),
-    radial-gradient(ellipse at 50% 28%, rgba(255, 252, 247, 0.12), transparent 55%);
+    radial-gradient(ellipse at 50% 28%, rgba(255, 252, 247, 0.16), transparent 55%);
 }
 
 .login-blob {

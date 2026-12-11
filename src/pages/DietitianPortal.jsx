@@ -1032,42 +1032,43 @@ export default function DietitianPortal() {
                 </>
               )}
 
-              <h3>{t('dietitian_discharge')}</h3>
-              <p className="muted tiny">
-                Issues a take-home sheet: doctor recommendations (low salt, high protein, …) + your
-                meal pattern. Patient app switches to “My home diet”.
-              </p>
-              <label>
-                Home guidance note
-                <textarea
-                  rows={2}
-                  value={homeDietNotes}
-                  onChange={(e) => setHomeDietNotes(e.target.value)}
-                  placeholder="e.g. Low salt soft meals for 2 weeks; no fried outside food…"
-                />
-              </label>
-              <button
-                type="button"
-                className="btn btn-primary"
-                style={{ marginTop: '0.5rem' }}
-                disabled={!patient || patient.admissionStatus === 'discharged'}
-                onClick={() => {
-                  const result = issueDischargePlan(patient.id, {
-                    dietitianHomeNotes: homeDietNotes,
-                    author: 'Dietitian Demo',
-                  })
-                  if (!result?.ok) {
-                    setStatus(result?.error || 'Could not issue home diet')
-                    return
-                  }
-                  setStatus(
-                    `Home diet issued for ${patient.name}. They’ll see doctor tips + your meal pattern after discharge.`,
-                  )
-                  setHomeDietNotes('')
-                }}
-              >
-                Issue home diet & discharge
-              </button>
+              <div className="discharge-issue-block">
+                <h3>{t('dietitian_discharge')}</h3>
+                <p className="muted tiny">
+                  Issues a take-home sheet: doctor recommendations (low salt, high protein, …) + your
+                  meal pattern. Patient app switches to “My home diet”.
+                </p>
+                <label className="discharge-note-field">
+                  Home guidance note
+                  <textarea
+                    rows={3}
+                    value={homeDietNotes}
+                    onChange={(e) => setHomeDietNotes(e.target.value)}
+                    placeholder="e.g. Low salt soft meals for 2 weeks; no fried outside food…"
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!patient || patient.admissionStatus === 'discharged'}
+                  onClick={() => {
+                    const result = issueDischargePlan(patient.id, {
+                      dietitianHomeNotes: homeDietNotes,
+                      author: 'Dietitian Demo',
+                    })
+                    if (!result?.ok) {
+                      setStatus(result?.error || 'Could not issue home diet')
+                      return
+                    }
+                    setStatus(
+                      `Home diet issued for ${patient.name}. They’ll see doctor tips + your meal pattern after discharge.`,
+                    )
+                    setHomeDietNotes('')
+                  }}
+                >
+                  Issue home diet & discharge
+                </button>
+              </div>
 
               <h3>Dish choice history (this patient)</h3>
               <ul className="history-list">

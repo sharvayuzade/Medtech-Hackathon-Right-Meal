@@ -434,10 +434,10 @@ export default function DietitianPortal() {
             })}
           </ul>
           {inbox.length === 0 ? (
-            <p className="muted">Waiting for doctor Rx…</p>
+            <p className="muted">{t('dietitian_waiting_rx')}</p>
           ) : null}
 
-          <h3 style={{ marginTop: '1rem' }}>Kitchen shortages</h3>
+          <h3 style={{ marginTop: '1rem' }}>{t('dietitian_shortages')}</h3>
           <ul className="history-list">
             {(shortageRequests || []).filter((r) => r.status === 'open').length === 0 ? (
               <li className="muted">{t('dietitian_no_shortages')}</li>

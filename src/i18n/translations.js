@@ -10,7 +10,7 @@ export function interpolate(str, vars = {}) {
 }
 
 const en = {
-  brand: 'RightMeal',
+  brand: 'Nutrix',
   logout: 'Logout',
   back: 'Back',
   yes: 'Yes',

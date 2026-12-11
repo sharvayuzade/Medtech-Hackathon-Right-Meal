@@ -98,9 +98,10 @@ export default function Login() {
               <BrandMarkOnly />
             </div>
             <span className="login-brand-text">
-              Right<span>Meal</span>
+              Nu<span>trix</span>
             </span>
           </div>
+          <p className="login-tagline">Fuel to heal</p>
           <p className="login-eyebrow">Ward nutrition loop</p>
           <h1>
             The right tray

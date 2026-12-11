@@ -1,8 +1,8 @@
-# RightMeal
+# Nutrix — Fuel to heal
 
 **Integrated hospital nutrition management** for private / mid-size hospitals in India.
 
-Wrong tray, stale order, NPO slip-through, and paper KOTs that never match the latest doctor order are everyday ward failures. **RightMeal** closes that gap with a versioned clinical loop:
+Wrong tray, stale order, NPO slip-through, and paper KOTs that never match the latest doctor order are everyday ward failures. **Nutrix** closes that gap with a versioned clinical loop:
 
 **Doctor → Dietitian → Kitchen → Server (QR verify) → Patient feedback → back to Dietitian**
 
@@ -22,7 +22,7 @@ Hospital food errors are clinical risks, not just kitchen complaints:
 - No closed loop: intake and patient feedback never inform the next meal plan
 
 ### Solution
-RightMeal is a **role-separated nutrition OS** for the ward:
+Nutrix is a **role-separated nutrition OS** for the ward:
 
 | Stakeholder | Value |
 |-------------|--------|

@@ -39,8 +39,9 @@ export default function AppShell({ children, subtitle, actions }) {
           </div>
           <div>
             <div className="brand-name">
-              Right<span>Meal</span>
+              Nu<span>trix</span>
             </div>
+            <div className="brand-tagline">Fuel to heal</div>
             {subtitle ? <div className="brand-sub">{subtitle}</div> : null}
           </div>
         </div>

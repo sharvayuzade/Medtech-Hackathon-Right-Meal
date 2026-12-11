@@ -15,8 +15,9 @@ export default function PublicDietSheet({ sheetId }) {
           </div>
           <div>
             <div className="brand-name">
-              Right<span>Meal</span>
+              Nu<span>trix</span>
             </div>
+            <div className="brand-tagline">Fuel to heal</div>
             <div className="brand-sub">Case-file meal sheet</div>
           </div>
         </div>

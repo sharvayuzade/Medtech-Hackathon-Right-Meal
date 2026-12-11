@@ -193,10 +193,20 @@
   font-weight: 700;
   font-size: 1.2rem;
   letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .brand-name span {
   color: var(--teal-700);
+}
+
+.brand-tagline {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal-700);
+  margin-top: 0.05rem;
 }
 
 .step-pills {
@@ -1745,6 +1755,16 @@
 
 .login-brand-text span {
   color: var(--vital-400);
+}
+
+.login-tagline {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(232, 244, 242, 0.78);
+  animation: login-rise 0.5s ease 0.02s both;
 }
 
 .login-eyebrow {

@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
+import { useI18n } from '../i18n/I18nContext'
 
 const SWITCH_ORDER = ['patient', 'doctor', 'dietitian', 'kitchen', 'server']
 
 export default function RoleSwitcher() {
   const { user, loginWithRole } = useAuth()
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const menuId = useId()
@@ -46,7 +48,7 @@ export default function RoleSwitcher() {
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
       >
-        Switch role
+        {t('switch_role')}
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
           <path
             d="M7 10l5 5 5-5"
@@ -61,7 +63,7 @@ export default function RoleSwitcher() {
 
       {open ? (
         <div className="role-switcher-menu" id={menuId} role="menu">
-          <p className="role-switcher-hint">Jump to another station</p>
+          <p className="role-switcher-hint">{t('jump_station')}</p>
           {SWITCH_ORDER.map((id) => {
             const role = ROLES[id]
             if (!role) return null
@@ -75,9 +77,9 @@ export default function RoleSwitcher() {
                 onClick={() => switchTo(id)}
                 disabled={active}
               >
-                <span className="role-switcher-item-label">{role.label}</span>
-                <span className="role-switcher-item-desc">{role.title}</span>
-                {active ? <span className="role-switcher-now">Now</span> : null}
+                <span className="role-switcher-item-label">{t(`role_${id}`)}</span>
+                <span className="role-switcher-item-desc">{t(`role_${id}_title`)}</span>
+                {active ? <span className="role-switcher-now">{t('now')}</span> : null}
               </button>
             )
           })}

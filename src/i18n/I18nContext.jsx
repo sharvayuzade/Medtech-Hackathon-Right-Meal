@@ -1,12 +1,12 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { DICTS, LANGS, interpolate } from './translations'
 
-const STORAGE_KEY = 'rightmeal_lang'
+const STORAGE_KEY = 'nutrix_lang'
 const I18nContext = createContext(null)
 
 function loadLang() {
   try {
-    const v = localStorage.getItem(STORAGE_KEY)
+    const v = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rightmeal_lang')
     if (v && DICTS[v]) return v
   } catch {
     /* ignore */
@@ -17,6 +17,10 @@ function loadLang() {
 export function I18nProvider({ children }) {
   const [lang, setLangState] = useState(loadLang)
 
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : lang
+  }, [lang])
+
   const value = useMemo(() => {
     const dict = DICTS[lang] || DICTS.en
     return {
@@ -26,7 +30,6 @@ export function I18nProvider({ children }) {
         if (!DICTS[next]) return
         localStorage.setItem(STORAGE_KEY, next)
         setLangState(next)
-        document.documentElement.lang = next === 'en' ? 'en' : next
       },
       t(key, vars) {
         const raw = dict[key] ?? DICTS.en[key] ?? key

@@ -32,10 +32,12 @@ import {
   scrubTrayForPrefs,
 } from '../data/patientPrefs'
 import { useHospital } from '../hooks/useHospital'
+import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
 import { usePhase2 } from '../Phase2Context'
 
 export default function DietitianPortal() {
+  const { t } = useI18n()
   const {
     patients,
     prescriptions,
@@ -333,25 +335,20 @@ export default function DietitianPortal() {
   const myNotifs = notifications.filter((n) => n.recipientRole === 'dietitian').slice(0, 5)
 
   return (
-    <AppShell subtitle="Dietitian · Individualized diet" actions={<NotificationBell />}>
+    <AppShell subtitle={t('dietitian_sub')} actions={<NotificationBell />}>
       <section className="page-head">
         <div>
-          <p className="eyebrow">Translate clinical Rx into meals</p>
-          <h1>Diet formulation</h1>
-          <p className="lede">
-            Macros + K / P / Na + fluid for renal/DM guardrails. Allergen items are hard-blocked.
-            Approve sends a versioned ticket to kitchen.
-          </p>
+          <p className="eyebrow">{t('dietitian_eyebrow')}</p>
+          <h1>{t('dietitian_title')}</h1>
+          <p className="lede">{t('dietitian_lede')}</p>
         </div>
       </section>
 
       {pendingDishChoices.length ? (
         <div className="panel dish-choice-urgent">
           <header className="patient-meal-panel-head">
-            <h3>Urgent · patient dish choices</h3>
-            <p>
-              Validate now. If you skip, kitchen keeps cooking your prescribed / approved plan.
-            </p>
+            <h3>{t('dietitian_urgent')}</h3>
+            <p>{t('dietitian_urgent_hint')}</p>
           </header>
           <ul className="dish-choice-list">
             {pendingDishChoices.map((r) => (
@@ -364,7 +361,7 @@ export default function DietitianPortal() {
                     “{r.cravingText}” → {r.foodName} · {r.mealSlot} {r.mealDate}
                   </p>
                   <p>
-                    Wants: <strong>{r.selectedDishNames.join(', ')}</strong>
+                    {t('dietitian_wants')}: <strong>{r.selectedDishNames.join(', ')}</strong>
                   </p>
                 </div>
                 <div className="cta-row">
@@ -382,7 +379,7 @@ export default function DietitianPortal() {
                       )
                     }}
                   >
-                    Accept choice
+                    {t('accept')}
                   </button>
                   <button
                     type="button"
@@ -398,7 +395,7 @@ export default function DietitianPortal() {
                       )
                     }}
                   >
-                    Keep prescribed
+                    {t('decline')}
                   </button>
                 </div>
               </li>
@@ -551,7 +548,7 @@ export default function DietitianPortal() {
                       setStatus('Tray rebuilt from patient preferences + Rx texture')
                     }}
                   >
-                    Rebuild tray from prefs
+                    {t('dietitian_rebuild')}
                   </button>
                 </div>
               ) : (
@@ -977,7 +974,7 @@ export default function DietitianPortal() {
 
                   <div className="cta-row">
                     <button type="button" className="btn btn-ghost" onClick={saveDraft}>
-                      Save draft
+                      {t('dietitian_save_draft')}
                     </button>
                     <button
                       type="button"
@@ -985,7 +982,7 @@ export default function DietitianPortal() {
                       onClick={approve}
                       disabled={allergyHits.length > 0}
                     >
-                      Approve → Kitchen
+                      {t('dietitian_approve')}
                     </button>
                   </div>
                   {status ? <p className="comorbidity">{status}</p> : null}

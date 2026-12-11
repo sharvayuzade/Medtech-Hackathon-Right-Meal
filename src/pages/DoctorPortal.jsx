@@ -12,9 +12,11 @@ import {
 import { plateIntakeLabel } from '../data/plateIntake'
 import { prefsBannerLines } from '../data/patientPrefs'
 import { useHospital } from '../hooks/useHospital'
+import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
 
 export default function DoctorPortal() {
+  const { t } = useI18n()
   const {
     patients,
     prescriptions,
@@ -92,44 +94,41 @@ export default function DoctorPortal() {
   }
 
   return (
-    <AppShell subtitle="Doctor · Clinical prescription" actions={<NotificationBell />}>
+    <AppShell subtitle={t('doctor_sub')} actions={<NotificationBell />}>
       <section className="page-head">
         <div>
-          <p className="eyebrow">Clinical requirements only</p>
-          <h1>Prescribe dietary needs</h1>
-          <p className="lede">
-            Set diet category, oral intake (NPO separate), and feeding route. Food items are the
-            dietitian&apos;s job.
-          </p>
+          <p className="eyebrow">{t('doctor_eyebrow')}</p>
+          <h1>{t('doctor_title')}</h1>
+          <p className="lede">{t('doctor_lede')}</p>
         </div>
       </section>
 
       <div className="kpi-strip">
         <div className="kpi">
-          <span>Patients</span>
+          <span>{t('doctor_kpi_patients')}</span>
           <strong>{patients.length}</strong>
         </div>
         <div className="kpi">
-          <span>Active Rx</span>
+          <span>{t('doctor_kpi_rx')}</span>
           <strong>{prescriptions.filter((p) => !p.superseded).length}</strong>
         </div>
         <div className="kpi">
-          <span>Open tickets</span>
+          <span>{t('doctor_kpi_tickets')}</span>
           <strong>{openTickets.length}</strong>
         </div>
         <div className="kpi">
-          <span>Delivered</span>
+          <span>{t('doctor_kpi_delivered')}</span>
           <strong>{yesToday}</strong>
         </div>
         <div className="kpi warn">
-          <span>Discrepancies</span>
+          <span>{t('doctor_kpi_discrepancies')}</span>
           <strong>{noToday}</strong>
         </div>
       </div>
 
       <div className="dash-grid">
         <aside className="panel">
-          <h3>Admitted patients</h3>
+          <h3>{t('doctor_admitted')}</h3>
           <ul className="patient-list">
             {patients.map((p) => (
               <li key={p.id}>
@@ -140,15 +139,13 @@ export default function DoctorPortal() {
                 >
                   <strong>{p.name}</strong>
                   <span>
-                    {p.hospitalId} · {p.ward} · Bed {p.bed}
+                    {p.hospitalId} · {p.ward} · {t('bed')} {p.bed}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="demo-hint muted tiny">
-            Select any admitted patient to prescribe.
-          </p>
+          <p className="demo-hint muted tiny">{t('doctor_select_hint')}</p>
         </aside>
 
         <div className="panel main-panel">
@@ -161,7 +158,7 @@ export default function DoctorPortal() {
                     {patient.hospitalId} · {patient.ward} Bed {patient.bed} · {patient.diagnosis}
                   </p>
                   <p className="muted">
-                    Allergies: {(patient.allergies || []).join(', ') || 'none'} ·{' '}
+                    {t('allergies')}: {(patient.allergies || []).join(', ') || t('none')} ·{' '}
                     {patient.weightKg} kg
                   </p>
                 </div>
@@ -176,7 +173,7 @@ export default function DoctorPortal() {
 
               {prefLines.length ? (
                 <div className="pref-banner pref-banner-active">
-                  <strong>Patient preferences (bedside)</strong>
+                  <strong>{t('doctor_prefs')}</strong>
                   <div className="pref-chip-row">
                     {prefLines.map((line) => (
                       <span key={line} className="pref-signal-chip">
@@ -184,13 +181,9 @@ export default function DoctorPortal() {
                       </span>
                     ))}
                   </div>
-                  <p className="tiny muted">
-                    Dietitian tray builder filters to these prefs. Update Rx notes if clinically
-                    relevant.
-                  </p>
                 </div>
               ) : (
-                <p className="muted tiny">No bedside prefs yet from patient portal.</p>
+                <p className="muted tiny">{t('doctor_no_prefs')}</p>
               )}
 
               <CaseFileQr
@@ -325,7 +318,7 @@ export default function DoctorPortal() {
                   </label>
                 </div>
                 <button type="submit" className="btn btn-primary">
-                  Create / update prescription (new version)
+                  {t('doctor_save_rx')}
                 </button>
                 {msg ? <p className="comorbidity">{msg}</p> : null}
               </form>

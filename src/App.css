@@ -2620,6 +2620,20 @@
   font-size: 0.68rem;
 }
 
+.login-page .lang-toggle {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.login-page .lang-btn {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.login-page .lang-btn.active {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--teal-950);
+}
+
 .login-top {
   position: absolute;
   top: 1rem;

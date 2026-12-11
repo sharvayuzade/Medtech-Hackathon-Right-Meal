@@ -8,6 +8,7 @@ import {
 } from '../data/dishRecommendations'
 import { PREF_DUO_QUESTIONS, prefsFromDuoAnswers } from '../data/patientQuiz'
 import { useHospital } from '../hooks/useHospital'
+import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
 
 const VEG_DISLIKE_CHIPS = ['Soya', 'Dairy', 'Onion', 'Garlic', 'Mushroom', 'Paneer', 'Brinjal']
@@ -70,6 +71,7 @@ function mealLabel(items) {
 }
 
 export default function PatientPortal() {
+  const { t } = useI18n()
   const {
     patients,
     kitchenTickets,
@@ -321,7 +323,7 @@ export default function PatientPortal() {
       notes,
       duoAnswers: Object.keys(duoAnswers).length ? duoAnswers : prefs.duoAnswers || {},
     })
-    setPrefMsg('Saved — dietitian & doctor notified. Your next tray will follow these prefs.')
+    setPrefMsg(t('patient_prefs_saved'))
   }
 
   const sendFeedback = (e) => {
@@ -411,11 +413,11 @@ export default function PatientPortal() {
 
   if (isDischarged) {
     return (
-      <AppShell subtitle="Patient · Home diet after discharge">
+      <AppShell subtitle={t('patient_discharge_sub')}>
         <section className="page-head">
           <div>
-            <p className="eyebrow">After discharge · take-home nutrition</p>
-            <h1>My home diet</h1>
+            <p className="eyebrow">{t('patient_discharge_sub')}</p>
+            <h1>{t('patient_title')}</h1>
             <p className="lede">
               What your doctor ordered clinically, and the meal pattern your dietitian wants you to
               follow at home.
@@ -497,15 +499,12 @@ export default function PatientPortal() {
   }
 
   return (
-    <AppShell subtitle="Patient · Prefs & feedback">
+    <AppShell subtitle={t('patient_sub')}>
       <section className="page-head patient-page-hero">
         <div>
-          <p className="eyebrow">Bedside · your tray, your rules</p>
-          <h1>My meals</h1>
-          <p className="lede">
-            Play a taste check-in, ask for a craving, peek at what’s coming, and rate trays after
-            they land.
-          </p>
+          <p className="eyebrow">{t('patient_eyebrow')}</p>
+          <h1>{t('patient_title')}</h1>
+          <p className="lede">{t('patient_lede')}</p>
         </div>
         <div className="patient-hero-plate" aria-hidden="true">
           <span className="patient-hero-steam s1" />
@@ -523,7 +522,7 @@ export default function PatientPortal() {
           onClick={() => setStep('prefs')}
         >
           <span className="tab-num">01</span>
-          Preferences
+          {t('patient_tab_prefs')}
         </button>
         <button
           type="button"
@@ -531,7 +530,7 @@ export default function PatientPortal() {
           onClick={() => setStep('crave')}
         >
           <span className="tab-num">02</span>
-          Craving
+          {t('patient_tab_crave')}
           {pendingDishCount ? <em>{pendingDishCount}</em> : null}
         </button>
         <button
@@ -540,7 +539,7 @@ export default function PatientPortal() {
           onClick={() => setStep('upcoming')}
         >
           <span className="tab-num">03</span>
-          Coming up
+          {t('patient_tab_upcoming')}
         </button>
         <button
           type="button"
@@ -548,7 +547,7 @@ export default function PatientPortal() {
           onClick={() => setStep('rate')}
         >
           <span className="tab-num">04</span>
-          Rate
+          {t('patient_tab_rate')}
           {delivered.length ? <em>{delivered.length}</em> : null}
         </button>
       </nav>
@@ -742,7 +741,7 @@ export default function PatientPortal() {
             </label>
 
             <button type="submit" className="btn btn-primary patient-meal-cta prefs-save-btn">
-              Save preferences
+              {t('patient_save_prefs')}
             </button>
             {prefMsg ? <p className="patient-meal-toast prefs-toast">{prefMsg}</p> : null}
           </form>

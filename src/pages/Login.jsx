@@ -4,14 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
 import FloatingFoods from '../components/FloatingFoods'
 import { ROADMAP_ITEMS } from '../data/roadmap'
-
-const ROLE_COPY = {
-  patient: { title: 'Prefs & feedback', desc: 'Taste check-in + post-meal feedback' },
-  doctor: { title: 'Clinical prescription', desc: 'Diet category, oral intake & route' },
-  dietitian: { title: 'Individualized diet', desc: 'Build & approve meal plans' },
-  kitchen: { title: 'Meal preparation', desc: 'Tickets, prep status & shortages' },
-  server: { title: 'QR delivery verify', desc: 'Scan bedside QR · YES / NO' },
-}
+import { LanguageToggle, useI18n } from '../i18n/I18nContext'
 
 /** Patient first on the sign-in board */
 const LOGIN_ROLE_ORDER = ['patient', 'doctor', 'dietitian', 'kitchen', 'server']
@@ -72,17 +65,21 @@ function RoleIcon({ id }) {
 
 export default function Login() {
   const { loginWithRole, loginWithEmail } = useAuth()
+  const { t } = useI18n()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
 
   const onEmail = (e) => {
     e.preventDefault()
-    if (!loginWithEmail(email))
-      setError('Use doctor@, dietitian@, kitchen@, server@, or patient@rightmeal.demo')
+    if (!loginWithEmail(email)) setError(t('login_error'))
   }
 
   return (
     <div className="login-page">
+      <div className="login-top">
+        <LanguageToggle compact />
+      </div>
+
       <div className="login-atmosphere" aria-hidden="true">
         <span className="login-orb login-orb-1" />
         <span className="login-orb login-orb-2" />
@@ -101,38 +98,35 @@ export default function Login() {
               Nu<span>trix</span>
             </span>
           </div>
-          <p className="brand-tagline login-brand-tagline">Fuel to heal</p>
-          <p className="login-eyebrow">Ward nutrition loop</p>
+          <p className="brand-tagline login-brand-tagline">{t('tagline')}</p>
+          <p className="login-eyebrow">{t('login_eyebrow')}</p>
           <h1>
-            The right tray
+            {t('login_title_1')}
             <br />
-            <em>every bed</em>
+            <em>{t('login_title_2')}</em>
           </h1>
-          <p className="login-lede">
-            Doctor → Dietitian → Kitchen → Server → Patient. Pick a role and step into the demo.
-          </p>
+          <p className="login-lede">{t('login_lede')}</p>
           <ul className="login-flow-pills" aria-hidden="true">
-            <li>Prescribe</li>
-            <li>Plan</li>
-            <li>Prep</li>
-            <li>Serve</li>
-            <li>Feedback</li>
+            <li>{t('login_flow_prescribe')}</li>
+            <li>{t('login_flow_plan')}</li>
+            <li>{t('login_flow_prep')}</li>
+            <li>{t('login_flow_serve')}</li>
+            <li>{t('login_flow_feedback')}</li>
           </ul>
         </div>
       </section>
 
       <aside className="login-panel">
         <div className="login-panel-head">
-          <p className="login-panel-kicker">Enter the loop</p>
-          <h2>Choose your station</h2>
-          <p className="muted">One tap into a live ward demo</p>
+          <p className="login-panel-kicker">{t('login_kicker')}</p>
+          <h2>{t('login_choose')}</h2>
+          <p className="muted">{t('login_choose_sub')}</p>
         </div>
 
         <div className="role-grid" role="list">
           {LOGIN_ROLE_ORDER.map((id, index) => {
             const role = ROLES[id]
-            const copy = ROLE_COPY[id]
-            if (!role || !copy) return null
+            if (!role) return null
             const featured = index === 0
             return (
               <button
@@ -150,9 +144,9 @@ export default function Login() {
                   <RoleIcon id={role.id} />
                 </span>
                 <span className="role-card-body">
-                  <span className="role-card-label">{role.label}</span>
-                  <strong>{copy.title}</strong>
-                  <span className="role-card-desc">{copy.desc}</span>
+                  <span className="role-card-label">{t(`role_${role.id}`)}</span>
+                  <strong>{t(`role_${role.id}_title`)}</strong>
+                  <span className="role-card-desc">{t(`role_${role.id}_desc`)}</span>
                 </span>
                 <span className="role-card-go" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -165,7 +159,7 @@ export default function Login() {
         </div>
 
         <form className="login-email-form" onSubmit={onEmail}>
-          <label htmlFor="demo-email">Or enter demo email</label>
+          <label htmlFor="demo-email">{t('login_email')}</label>
           <div className="login-email-row">
             <input
               id="demo-email"
@@ -177,14 +171,14 @@ export default function Login() {
               placeholder="patient@rightmeal.demo"
             />
             <button type="submit" className="btn btn-primary btn-sm">
-              Enter
+              {t('enter')}
             </button>
           </div>
           {error ? <p className="form-error">{error}</p> : null}
         </form>
 
         <details className="login-roadmap">
-          <summary>Product roadmap</summary>
+          <summary>{t('login_roadmap')}</summary>
           <ul>
             {ROADMAP_ITEMS.map((item) => (
               <li key={item.id}>

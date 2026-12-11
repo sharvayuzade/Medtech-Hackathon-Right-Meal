@@ -5,10 +5,12 @@ import { estimateCookedPortion } from '../data/cookedYields'
 import { DISCREPANCY_REASONS, getFood } from '../data/foodDatabase'
 import { PLATE_INTAKE_OPTS, plateIntakeLabel } from '../data/plateIntake'
 import { useHospital } from '../hooks/useHospital'
+import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
 import { parseVerifyHash } from '../utils/qr'
 
 export default function ServerPortal({ initialPatientId }) {
+  const { t } = useI18n()
   const {
     patients,
     kitchenTickets,
@@ -139,26 +141,19 @@ export default function ServerPortal({ initialPatientId }) {
   }
 
   return (
-    <AppShell subtitle="Server · Scan bedside QR" actions={<NotificationBell />}>
+    <AppShell subtitle={t('server_sub')} actions={<NotificationBell />}>
       <section className="page-head">
         <div>
-          <p className="eyebrow">Scan case-file / bed QR</p>
-          <h1>Verify then confirm</h1>
-          <p className="lede">
-            QR lives on the <strong>patient bed or case file</strong>. Serve with YES, then on tray
-            collect mark how much was really eaten (All / ¾ / ½ / little / none) — Doctor and
-            Dietitian both get that update.
-          </p>
+          <p className="eyebrow">{t('server_eyebrow')}</p>
+          <h1>{t('server_title')}</h1>
+          <p className="lede">{t('server_lede')}</p>
         </div>
       </section>
 
       <div className="dash-grid server-grid">
         <div className="panel">
-          <h3>Scan / open patient</h3>
-          <p className="muted tiny">
-            Demo: paste a patient ID or tap a bed below. Live: scan the bedside QR — Doctor prints
-            that QR on the case file.
-          </p>
+          <h3>{t('server_open')}</h3>
+          <p className="muted tiny">{t('server_open_hint')}</p>
           <form
             className="manual-open"
             onSubmit={(e) => {
@@ -170,12 +165,12 @@ export default function ServerPortal({ initialPatientId }) {
               else setMsg('Token / patient not found — scan case-file QR (random token) while logged in as Server')
             }}
           >
-            <label>Scanned QR token (or #/verify/…)</label>
+            <label>{t('server_token_label')}</label>
             <div className="login-email-row">
               <input
                 value={manual}
                 onChange={(e) => setManual(e.target.value)}
-                placeholder="paste access token from QR"
+                placeholder={t('server_token_ph')}
               />
               <button type="submit" className="btn btn-primary btn-sm">
                 Open
@@ -286,7 +281,7 @@ export default function ServerPortal({ initialPatientId }) {
                       disabled={!gate.ok || !allChecked || !idCheckOk}
                       onClick={onYes}
                     >
-                      YES — All food correct
+                      {t('server_confirm_yes')}
                     </button>
                     <button
                       type="button"
@@ -294,7 +289,7 @@ export default function ServerPortal({ initialPatientId }) {
                       disabled={!gate.ok || ticket.prepStatus === 'delivered'}
                       onClick={onNo}
                     >
-                      NO — Not all food delivered
+                      {t('server_confirm_no')}
                     </button>
                   </div>
                   <div className="field-row" style={{ marginTop: '0.85rem' }}>
@@ -337,9 +332,7 @@ export default function ServerPortal({ initialPatientId }) {
 
               {collectTicket ? (
                 <div className="panel tray-collect-panel" style={{ marginTop: '1.25rem' }}>
-                  <h3>
-                    2 · Collect tray · how much did they eat?
-                  </h3>
+                  <h3>{t('server_collect')}</h3>
                   <p className="muted tiny">
                     {collectTicket.patientName} · {collectTicket.mealSlot} · delivered — look at
                     leftovers and log portion eaten. Updates Doctor + Dietitian.

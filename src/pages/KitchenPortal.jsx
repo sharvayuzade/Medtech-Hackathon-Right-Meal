@@ -4,11 +4,13 @@ import NotificationBell from '../components/NotificationBell'
 import { getFood } from '../data/foodDatabase'
 import { COOKED_YIELD_SOURCES, estimateCookedPortion } from '../data/cookedYields'
 import { useHospital } from '../hooks/useHospital'
+import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
 
 const FLOW = ['pending', 'preparing', 'prepared', 'handed']
 
 export default function KitchenPortal() {
+  const { t: tr } = useI18n()
   const {
     kitchenTickets,
     shortageRequests,
@@ -100,17 +102,12 @@ export default function KitchenPortal() {
   }
 
   return (
-    <AppShell subtitle="Kitchen · Prep tickets" actions={<NotificationBell />}>
+    <AppShell subtitle={tr('kitchen_sub')} actions={<NotificationBell />}>
       <section className="page-head">
         <div>
-          <p className="eyebrow">No full medical chart</p>
-          <h1>Meal tickets</h1>
-          <p className="lede">
-            Ticket grams are <strong>uncooked (raw)</strong> edible weights (NIN DGI / IFCT). Each
-            line also shows an <strong>estimated cooked</strong> plating weight from published
-            yields (not NIN cooked values). Advance to Handed for server pickup; use Shortage if an
-            ingredient is missing.
-          </p>
+          <p className="eyebrow">{tr('kitchen_eyebrow')}</p>
+          <h1>{tr('kitchen_title')}</h1>
+          <p className="lede">{tr('kitchen_lede')}</p>
         </div>
       </section>
 
@@ -118,10 +115,8 @@ export default function KitchenPortal() {
 
       {pendingDishHolds.length ? (
         <div className="panel dish-choice-urgent" style={{ marginBottom: '1rem' }}>
-          <h3>Patient dish requests — wait for dietitian</h3>
-          <p className="muted">
-            Cook the prescribed ticket unless dietitian accepts the patient choice.
-          </p>
+          <h3>{tr('kitchen_dish_holds')}</h3>
+          <p className="muted">{tr('kitchen_dish_holds_hint')}</p>
           <ul className="history-list">
             {pendingDishHolds.map((r) => (
               <li key={r.id}>
@@ -256,7 +251,8 @@ export default function KitchenPortal() {
                 ) : null}
                 {t.patientPrefs ? (
                   <p className="kot-prefs-note">
-                    Prefs: {t.patientPrefs.vegetarian ? 'Veg only' : 'Mixed'}
+                    {tr('kitchen_prefs_note')}:{' '}
+                    {t.patientPrefs.vegetarian ? 'Veg only' : 'Mixed'}
                     {t.patientPrefs.dislikes?.length
                       ? ` · Skip ${t.patientPrefs.dislikes.join(', ')}`
                       : ''}

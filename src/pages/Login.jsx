@@ -2,11 +2,9 @@ import { useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
-import FloatingFoods from '../components/FloatingFoods'
-import { ROADMAP_ITEMS } from '../data/roadmap'
+import FoodFactsSlideshow from '../components/FoodFactsSlideshow'
 import { LanguageToggle, useI18n } from '../i18n/I18nContext'
 
-/** Patient first on the sign-in board */
 const LOGIN_ROLE_ORDER = ['patient', 'doctor', 'dietitian', 'kitchen', 'server']
 
 function RoleIcon({ id }) {
@@ -14,7 +12,7 @@ function RoleIcon({ id }) {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.6,
+    strokeWidth: 1.7,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     'aria-hidden': true,
@@ -75,122 +73,77 @@ export default function Login() {
   }
 
   return (
-    <div className="login-page">
+    <div className="login-page login-page-v2">
       <div className="login-top">
         <LanguageToggle compact />
       </div>
 
-      <div className="login-atmosphere" aria-hidden="true">
-        <span className="login-orb login-orb-1" />
-        <span className="login-orb login-orb-2" />
-        <span className="login-orb login-orb-3" />
-        <span className="login-grid-fade" />
-      </div>
-
-      <section className="login-hero">
-        <FloatingFoods variant="login" />
-        <div className="login-hero-content">
-          <div className="login-brand-row">
-            <div className="brand-mark login-brand-mark">
-              <BrandMarkOnly />
-            </div>
-            <span className="login-brand-text">
-              Nu<span>trix</span>
-            </span>
+      {/* Layer 1 — brand */}
+      <header className="login-layer login-layer-brand">
+        <div className="login-brand-block">
+          <div className="brand-mark login-brand-mark">
+            <BrandMarkOnly />
           </div>
-          <p className="brand-tagline login-brand-tagline">{t('tagline')}</p>
-          <p className="login-eyebrow">{t('login_eyebrow')}</p>
-          <h1>
-            {t('login_title_1')}
-            <br />
-            <em>{t('login_title_2')}</em>
-          </h1>
-          <p className="login-lede">{t('login_lede')}</p>
-          <ul className="login-flow-pills" aria-hidden="true">
-            <li>{t('login_flow_prescribe')}</li>
-            <li>{t('login_flow_plan')}</li>
-            <li>{t('login_flow_prep')}</li>
-            <li>{t('login_flow_serve')}</li>
-            <li>{t('login_flow_feedback')}</li>
-          </ul>
+          <div>
+            <h1 className="login-brand-title">
+              Nu<span>trix</span>
+            </h1>
+            <p className="login-brand-tag">{t('tagline')}</p>
+          </div>
         </div>
-      </section>
+        <p className="login-brand-lede">{t('login_lede')}</p>
+      </header>
 
-      <aside className="login-panel">
-        <div className="login-panel-head">
-          <p className="login-panel-kicker">{t('login_kicker')}</p>
-          <h2>{t('login_choose')}</h2>
-          <p className="muted">{t('login_choose_sub')}</p>
-        </div>
-
-        <div className="role-grid" role="list">
+      {/* Layer 2 — floating role bubbles */}
+      <section className="login-layer login-layer-roles" aria-label={t('login_choose')}>
+        <p className="login-roles-kicker">{t('login_choose')}</p>
+        <div className="login-role-bubbles" role="list">
           {LOGIN_ROLE_ORDER.map((id, index) => {
             const role = ROLES[id]
             if (!role) return null
-            const featured = index === 0
             return (
               <button
                 key={role.id}
                 type="button"
                 role="listitem"
-                className={`role-card role-${role.id}${featured ? ' role-card-featured' : ''}`}
+                className={`login-role-bubble role-${role.id}`}
+                style={{ '--bubble-i': index }}
                 onClick={() => loginWithRole(role.id)}
-                style={{ '--role-i': index }}
               >
-                <span className="role-card-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="role-card-icon" aria-hidden="true">
+                <span className="login-role-bubble-icon" aria-hidden="true">
                   <RoleIcon id={role.id} />
                 </span>
-                <span className="role-card-body">
-                  <span className="role-card-label">{t(`role_${role.id}`)}</span>
-                  <strong>{t(`role_${role.id}_title`)}</strong>
-                  <span className="role-card-desc">{t(`role_${role.id}_desc`)}</span>
-                </span>
-                <span className="role-card-go" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
+                <span className="login-role-bubble-label">{t(`role_${role.id}`)}</span>
+                <span className="login-role-bubble-desc">{t(`role_${role.id}_title`)}</span>
               </button>
             )
           })}
         </div>
 
-        <form className="login-email-form" onSubmit={onEmail}>
-          <label htmlFor="demo-email">{t('login_email')}</label>
-          <div className="login-email-row">
-            <input
-              id="demo-email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-                setError('')
-              }}
-              placeholder="patient@rightmeal.demo"
-            />
-            <button type="submit" className="btn btn-primary btn-sm">
-              {t('enter')}
-            </button>
-          </div>
-          {error ? <p className="form-error">{error}</p> : null}
+        <form className="login-email-inline" onSubmit={onEmail}>
+          <label htmlFor="demo-email" className="sr-only">
+            {t('login_email')}
+          </label>
+          <input
+            id="demo-email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setError('')
+            }}
+            placeholder="patient@rightmeal.demo"
+          />
+          <button type="submit" className="btn btn-primary btn-sm">
+            {t('enter')}
+          </button>
+          {error ? <p className="form-error login-email-error">{error}</p> : null}
         </form>
+      </section>
 
-        <details className="login-roadmap">
-          <summary>{t('login_roadmap')}</summary>
-          <ul>
-            {ROADMAP_ITEMS.map((item) => (
-              <li key={item.id}>
-                <strong>
-                  [{item.phase}] {item.title}
-                </strong>
-                <span className="muted tiny"> — {item.detail}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </aside>
+      {/* Layer 3 — food facts slideshow */}
+      <div className="login-layer login-layer-facts">
+        <FoodFactsSlideshow />
+      </div>
     </div>
   )
 }

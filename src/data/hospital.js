@@ -6,6 +6,7 @@ import {
 } from './enteralNutrition'
 import { foodsForTexture, getFood, isLiquidTexture } from './foodDatabase'
 import { foodConflictsWithPrefs } from './patientPrefs'
+import { buildSeedWeightHistory } from './weightTrend'
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`
@@ -232,6 +233,7 @@ const seedPatients = seedPatientsRaw.map((p) => ({
   ...p,
   accessToken: ACCESS_TOKENS[p.id] || uid('tok').replace(/^tok-/, ''),
   wristbandId: `WB-${String(p.hospitalId || '').replace(/\D/g, '') || '0000'}`,
+  weightHistory: buildSeedWeightHistory(p),
 }))
 
 function createHospitalStore() {
@@ -480,22 +482,59 @@ function createHospitalStore() {
 
     addPatient(patient) {
       const hospitalId = patient.hospitalId || `RM-${Math.floor(1000 + Math.random() * 9000)}`
-      const next = {
+      const base = {
         age: 50,
         sex: 'M',
         allergies: [],
         comorbidities: [],
         admissionStatus: 'admitted',
         labs: {},
+        weightKg: 60,
         ...patient,
         id: patient.id || uid('p'),
         hospitalId,
         accessToken: patient.accessToken || uid('tok').replace(/^tok-/, ''),
         wristbandId: patient.wristbandId || `WB-${String(hospitalId).replace(/\D/g, '')}`,
       }
+      const next = {
+        ...base,
+        weightHistory: patient.weightHistory || buildSeedWeightHistory(base),
+      }
       state = { ...state, patients: [next, ...state.patients] }
       emit()
       return next
+    },
+
+    /** Append / update today's weight reading and refresh current weightKg. */
+    recordPatientWeight(patientId, kg) {
+      const value = Number(kg)
+      if (!Number.isFinite(value) || value < 20 || value > 250) {
+        return { error: 'Enter a valid weight (20–250 kg)' }
+      }
+      const today = todayStr()
+      const patients = state.patients.map((p) => {
+        if (p.id !== patientId) return p
+        const hist = Array.isArray(p.weightHistory) ? [...p.weightHistory] : buildSeedWeightHistory(p)
+        const idx = hist.findIndex((h) => String(h.date).slice(0, 10) === today)
+        if (idx >= 0) hist[idx] = { date: today, kg: Number(value.toFixed(1)) }
+        else hist.push({ date: today, kg: Number(value.toFixed(1)) })
+        hist.sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        return {
+          ...p,
+          weightKg: Number(value.toFixed(1)),
+          weightHistory: hist,
+        }
+      })
+      state = { ...state, patients }
+      const patient = patients.find((p) => p.id === patientId)
+      notify(
+        ['doctor', 'dietitian'],
+        'weight',
+        `Weight logged · ${patient?.name || patientId}: ${value.toFixed(1)} kg`,
+        { patientId },
+      )
+      emit()
+      return { ok: true, patient }
     },
 
     /** Resolve bedside QR token → patient (never trust guessable p-* IDs alone). */

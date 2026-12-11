@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
+import WeightTrendChart from '../components/WeightTrendChart'
 import { isTubeRoute } from '../data/enteralNutrition'
 import {
   MEAL_SLOTS,
@@ -31,6 +32,7 @@ import {
   prefsBannerLines,
   scrubTrayForPrefs,
 } from '../data/patientPrefs'
+import { normalizeWeightHistory, summarizeWeightTrend } from '../data/weightTrend'
 import { useHospital } from '../hooks/useHospital'
 import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
@@ -140,6 +142,11 @@ export default function DietitianPortal() {
               ? `Avoid: ${next.allergies.join(', ')}`
               : 'Low salt; texture per Rx'
     setPrepNotes(prefBits.length ? `${baseNote} · Patient prefs: ${prefBits.join(' · ')}` : baseNote)
+    if (next) {
+      const trend = summarizeWeightTrend(normalizeWeightHistory(next), next.heightCm)
+      setKcalTarget(trend.suggestedKcal)
+      setProteinTarget(trend.suggestedProteinG)
+    }
   }
 
   // If Rx texture or patient prefs change, drop blocked catalog items; keep custom write-ups
@@ -554,6 +561,17 @@ export default function DietitianPortal() {
               ) : (
                 <p className="muted tiny">No patient prefs yet — waiting on bedside check-in.</p>
               )}
+
+              <WeightTrendChart
+                patient={patient}
+                onApplyTargets={({ kcal, proteinG }) => {
+                  setKcalTarget(kcal)
+                  setProteinTarget(proteinG)
+                  setStatus(
+                    `Targets set from weight trend → ${kcal} kcal · ${proteinG} g protein`,
+                  )
+                }}
+              />
 
               {rx.oralIntakeStatus === 'npo' && !tubeMode ? (
                 <div className="alert-lock">

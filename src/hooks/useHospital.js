@@ -9,6 +9,7 @@ export function useHospital() {
   return {
     ...state,
     addPatient: hospitalStore.addPatient,
+    recordPatientWeight: hospitalStore.recordPatientWeight,
     createPrescription: hospitalStore.createPrescription,
     setPatientPrefs: hospitalStore.setPatientPrefs,
     setDoctorNotes: hospitalStore.setDoctorNotes,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import AppShell from '../components/AppShell'
 import CaseFileQr from '../components/CaseFileQr'
 import NotificationBell from '../components/NotificationBell'
+import WeightTrendChart from '../components/WeightTrendChart'
 import {
   DIET_CATEGORIES,
   FEEDING_ROUTES,
@@ -28,6 +29,7 @@ export default function DoctorPortal() {
     createPrescription,
     getActivePrescription,
     setDoctorNotes,
+    recordPatientWeight,
   } = useHospital()
 
   const [selectedId, setSelectedId] = useState(() => patients[0]?.id || '')
@@ -185,6 +187,16 @@ export default function DoctorPortal() {
               ) : (
                 <p className="muted tiny">{t('doctor_no_prefs')}</p>
               )}
+
+              <WeightTrendChart
+                patient={patient}
+                showRecord
+                onRecordWeight={(kg) => {
+                  const result = recordPatientWeight(patient.id, kg)
+                  if (result?.error) setMsg(result.error)
+                  else setMsg(`Weight updated to ${kg} kg — dietitian notified.`)
+                }}
+              />
 
               <CaseFileQr
                 patientId={patient.id}

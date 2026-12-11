@@ -3658,6 +3658,181 @@
   background: rgba(42, 157, 143, 0.1);
 }
 
+.weight-trend-card {
+  margin: 0.85rem 0 1.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.95), rgba(230, 242, 240, 0.65));
+}
+
+.weight-trend-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.weight-trend-head h3 {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  color: var(--teal-950);
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.weight-bmi {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.weight-delta {
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.weight-delta span {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.weight-dir-down {
+  color: #b45309;
+}
+
+.weight-dir-up {
+  color: var(--clinical-700);
+}
+
+.weight-dir-flat {
+  color: var(--teal-700);
+}
+
+.weight-trend-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  margin: 0.15rem 0 0.35rem;
+}
+
+.weight-grid {
+  stroke: rgba(10, 79, 74, 0.1);
+  stroke-width: 1;
+}
+
+.weight-axis {
+  fill: var(--ink-faint, var(--ink-muted));
+  font-size: 8px;
+  font-family: var(--font-body);
+}
+
+.weight-x {
+  font-size: 8.5px;
+}
+
+.weight-area {
+  fill: rgba(31, 154, 140, 0.12);
+}
+
+.weight-line {
+  stroke: var(--teal-700);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weight-dot {
+  fill: var(--teal-900);
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.weight-tip {
+  margin: 0.25rem 0 0.65rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.weight-suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.weight-suggest-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 88px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(13, 92, 86, 0.07);
+  border: 1px solid rgba(13, 92, 86, 0.1);
+}
+
+.weight-suggest-chip span {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.weight-suggest-chip strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--teal-950);
+}
+
+.weight-record-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+
+.weight-record-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex: 1;
+  min-width: 140px;
+}
+
+.weight-record-row input {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.5rem 0.65rem;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .patient-banner {
   display: flex;
   justify-content: space-between;

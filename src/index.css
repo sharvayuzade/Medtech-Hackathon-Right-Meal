@@ -1,0 +1,69 @@
+:root {
+  --teal-950: #062e2c;
+  --teal-900: #0d5c56;
+  --teal-700: #147a72;
+  --teal-500: #2a9d8f;
+  --mint-100: #e8f4f2;
+  --mint-50: #f3faf8;
+  --cream-soft: #f7faf9;
+  --amber-400: #f4c95f;
+  --amber-500: #e9b949;
+  --coral-500: #e07a5f;
+  --ink: #132826;
+  --ink-muted: #4a635f;
+  --line: rgba(13, 92, 86, 0.12);
+  --shadow: 0 18px 50px rgba(6, 46, 44, 0.12);
+  --radius: 18px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  max-width: 100%;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(42, 157, 143, 0.18), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(244, 201, 95, 0.2), transparent 50%),
+    linear-gradient(165deg, #f3faf8 0%, #eef6f4 45%, #f8fbfa 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: rgba(42, 157, 143, 0.25);
+}

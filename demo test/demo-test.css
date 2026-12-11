@@ -1,78 +1,33 @@
+/* Inherit Nutrix body bg from index.css — no custom page background */
 .demo-test-page {
   min-height: 100dvh;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
-  background:
-    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(14, 116, 94, 0.12), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(180, 120, 40, 0.08), transparent 50%),
-    linear-gradient(165deg, #f3f7f5 0%, #e8f0ec 45%, #f7f4ef 100%);
-  color: #0f2e28;
-}
-
-.demo-test-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
+  flex-direction: column;
 }
 
-.demo-test-eyebrow {
-  margin: 0 0 0.35rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #3d6b5f;
-}
-
-.demo-test-header h1 {
-  margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.demo-test-sub {
-  margin: 0.4rem 0 0;
-  max-width: 36rem;
-  color: #4a635c;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.demo-test-grid {
+.demo-test-main {
+  flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 1.25rem;
+  place-items: center;
+  padding-block: 1.25rem;
 }
 
 .demo-serving-card {
-  display: flex;
-  flex-direction: column;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(15, 46, 40, 0.1);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 10px 28px rgba(15, 46, 40, 0.06);
+  width: min(100%, 420px);
 }
 
-.demo-serving-id {
-  padding: 1.1rem 1.2rem 0.9rem;
-  border-bottom: 1px solid rgba(15, 46, 40, 0.08);
-  background: linear-gradient(180deg, rgba(14, 116, 94, 0.06), transparent);
-}
-
-.demo-serving-id h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+.demo-serving-card h1 {
+  margin: 0.25rem 0 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  letter-spacing: -0.02em;
 }
 
 .demo-serving-meta {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.55rem 1rem;
-  margin: 0;
+  gap: 0.65rem 1rem;
+  margin: 0 0 0.85rem;
 }
 
 .demo-serving-meta .demo-serving-dx {
@@ -84,72 +39,11 @@
   font-size: 0.68rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #5a756c;
+  color: var(--ink-faint);
 }
 
 .demo-serving-meta dd {
-  margin: 0.15rem 0 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-}
-
-.demo-serving-food {
-  padding: 1rem 1.2rem 1.2rem;
-  flex: 1;
-}
-
-.demo-serving-food-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  margin-bottom: 0.35rem;
-}
-
-.demo-serving-slot {
+  margin: 0.12rem 0 0;
   font-weight: 700;
-  font-size: 0.9rem;
-  color: #0e745e;
-}
-
-.demo-serving-time {
-  font-size: 0.8rem;
-  color: #5a756c;
-}
-
-.demo-serving-diet {
-  margin: 0 0 0.75rem;
-  font-size: 0.85rem;
-  color: #4a635c;
-}
-
-.demo-food-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-
-.demo-food-table th {
-  text-align: left;
-  padding: 0.35rem 0.4rem 0.45rem 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #5a756c;
-  border-bottom: 1px solid rgba(15, 46, 40, 0.1);
-}
-
-.demo-food-table td {
-  padding: 0.45rem 0.4rem 0.45rem 0;
-  border-bottom: 1px solid rgba(15, 46, 40, 0.06);
-  vertical-align: top;
-}
-
-.demo-food-table tr:last-child td {
-  border-bottom: none;
-}
-
-.demo-food-table .muted {
-  color: #6b8179;
+  color: var(--ink);
 }

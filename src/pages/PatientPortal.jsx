@@ -124,9 +124,18 @@ export default function PatientPortal() {
 
   const [ticketId, setTicketId] = useState('')
   const [rating, setRating] = useState(4)
+  const [happiness, setHappiness] = useState(4)
   const [spice, setSpice] = useState('just_right')
   const [intake, setIntake] = useState('satisfied')
   const [comment, setComment] = useState('')
+
+  const HAPPINESS_OPTS = [
+    { value: 1, emoji: '😔', label: t('happy_1') },
+    { value: 2, emoji: '😐', label: t('happy_2') },
+    { value: 3, emoji: '🙂', label: t('happy_3') },
+    { value: 4, emoji: '😊', label: t('happy_4') },
+    { value: 5, emoji: '🤩', label: t('happy_5') },
+  ]
 
   const [cravingText, setCravingText] = useState('')
   const [craveFoodId, setCraveFoodId] = useState('')
@@ -339,6 +348,7 @@ export default function PatientPortal() {
       patientId: activeId,
       ticketId: tid,
       rating,
+      happiness,
       spice,
       intake,
       comment,
@@ -945,6 +955,30 @@ export default function PatientPortal() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="patient-field">
+              <span className="patient-field-label">{t('patient_happiness')}</span>
+              <div className="happiness-index" role="group" aria-label={t('patient_happiness')}>
+                {HAPPINESS_OPTS.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    className={`happiness-chip${happiness === o.value ? ' is-active' : ''}`}
+                    onClick={() => setHappiness(o.value)}
+                    aria-pressed={happiness === o.value}
+                    aria-label={`${o.value}: ${o.label}`}
+                  >
+                    <span className="happiness-emoji" aria-hidden="true">
+                      {o.emoji}
+                    </span>
+                    <span className="happiness-label">{o.label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="happiness-score muted tiny">
+                {t('patient_happiness_score', { score: happiness })}
+              </p>
             </div>
 
             <div className="patient-field">

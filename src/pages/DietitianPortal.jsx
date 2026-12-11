@@ -1109,7 +1109,9 @@ export default function DietitianPortal() {
                 ) : (
                   patientFeedback.map((f) => (
                     <li key={f.id}>
-                      {f.timeLabel}: rating {f.rating}/5 · spice {f.spice} · fullness {f.intake} ·{' '}
+                      {f.timeLabel}: rating {f.rating}/5
+                      {f.happiness != null ? ` · happy ${f.happiness}/5` : ''} · spice {f.spice} ·
+                      fullness {f.intake} ·{' '}
                       {f.comment || ''}
                     </li>
                   ))

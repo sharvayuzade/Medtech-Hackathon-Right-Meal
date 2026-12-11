@@ -3381,6 +3381,53 @@
   background: rgba(42, 157, 143, 0.1);
 }
 
+.happiness-index {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.happiness-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.55rem 0.3rem 0.5rem;
+  background: #fff;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.happiness-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgba(14, 143, 134, 0.35);
+}
+
+.happiness-chip.is-active {
+  border-color: var(--clinical-teal, var(--teal-700));
+  background: linear-gradient(180deg, #edf8f6 0%, #fff 75%);
+  color: var(--midnight-teal, var(--teal-900));
+  box-shadow: 0 8px 18px rgba(14, 143, 134, 0.14);
+}
+
+.happiness-emoji {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.happiness-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.happiness-score {
+  margin: 0.15rem 0 0;
+}
+
 .patient-stars {
   display: flex;
   gap: 0.25rem;
@@ -5468,7 +5515,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .patient-intake {
+  .patient-intake,
+  .happiness-index {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 

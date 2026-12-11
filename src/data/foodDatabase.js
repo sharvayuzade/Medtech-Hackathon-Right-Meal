@@ -52,6 +52,7 @@ export const DIET_CATEGORIES = [
   { id: 'cardiac', label: 'Cardiac (Na-restricted)' },
   { id: 'hepatic', label: 'Hepatic' },
   { id: 'postop', label: 'Postoperative' },
+  { id: 'other', label: 'Others' },
 ]
 
 export const ORAL_INTAKE = [

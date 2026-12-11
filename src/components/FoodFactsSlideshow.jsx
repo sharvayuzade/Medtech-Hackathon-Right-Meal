@@ -3,8 +3,6 @@ import { FOOD_FACTS } from '../data/foodFacts'
 import { useI18n } from '../i18n/I18nContext'
 
 const HOLD_MS = 5500
-const MEAL_IMG =
-  'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=640&q=80'
 
 export default function FoodFactsSlideshow() {
   const { t } = useI18n()
@@ -27,16 +25,36 @@ export default function FoodFactsSlideshow() {
     }
   }, [index, total])
 
+  useEffect(() => {
+    const nextFact = FOOD_FACTS[(index + 1) % total]
+    if (!nextFact?.image) return
+    const img = new Image()
+    img.src = nextFact.image
+  }, [index, total])
+
   return (
     <section className="login-nutrition-banner" aria-label={t('login_nutrition_kicker')}>
       <div className="login-nutrition-media" aria-hidden="true">
-        <img src={MEAL_IMG} alt="" />
+        {FOOD_FACTS.map((f, i) => (
+          <img
+            key={f.id}
+            className={`login-nutrition-img${i === index ? ' is-active' : ''}`}
+            src={f.image}
+            alt=""
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        ))}
       </div>
 
       <div className="login-nutrition-copy">
         <p className="login-nutrition-kicker">{t('login_nutrition_kicker')}</p>
         <div className={`login-nutrition-slide is-${phase}`} key={fact.id}>
-          <h3>{fact.food}</h3>
+          <h3>
+            <span className="login-nutrition-emoji" aria-hidden="true">
+              {fact.emoji}
+            </span>{' '}
+            {fact.food}
+          </h3>
           <p>{fact.fact}</p>
         </div>
         <p className="login-nutrition-bullets">{t('login_nutrition_bullets')}</p>

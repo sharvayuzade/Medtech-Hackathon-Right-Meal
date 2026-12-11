@@ -1020,7 +1020,7 @@
 }
 
 .role-badge.role-patient {
-  background: #2f6fed;
+  background: var(--clinical-500);
 }
 
 .notif-wrap {
@@ -1267,7 +1267,7 @@
   font-size: 0.9rem;
 }
 
-/* ——— Login ——— */
+/* ——— Login (clinical trust palette) ——— */
 .login-page {
   position: relative;
   box-sizing: border-box;
@@ -1277,8 +1277,15 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
   gap: 0;
   overflow: hidden;
+  /* Deep clinical teal → cool clinical blue undertone = trust / hygiene */
   background:
-    linear-gradient(145deg, #062e2c 0%, #0d5c56 42%, #147a72 72%, #1a8a7a 100%);
+    linear-gradient(
+      152deg,
+      var(--teal-950) 0%,
+      var(--teal-900) 38%,
+      #0e5f68 68%,
+      var(--clinical-700) 100%
+    );
 }
 
 .login-atmosphere {
@@ -1293,32 +1300,32 @@
   position: absolute;
   border-radius: 50%;
   filter: blur(2px);
-  animation: login-orb-drift 12s ease-in-out infinite;
+  animation: login-orb-drift 14s ease-in-out infinite;
 }
 
 .login-orb-1 {
-  width: 320px;
-  height: 320px;
-  top: -80px;
-  left: -60px;
-  background: rgba(244, 201, 95, 0.22);
+  width: 300px;
+  height: 300px;
+  top: -90px;
+  left: -50px;
+  background: rgba(31, 154, 140, 0.28);
 }
 
 .login-orb-2 {
   width: 220px;
   height: 220px;
-  bottom: 10%;
-  left: 28%;
-  background: rgba(232, 244, 242, 0.12);
+  bottom: 12%;
+  left: 26%;
+  background: rgba(232, 244, 242, 0.1);
   animation-delay: -4s;
 }
 
 .login-orb-3 {
-  width: 180px;
-  height: 180px;
-  top: 30%;
-  right: 38%;
-  background: rgba(42, 157, 143, 0.25);
+  width: 160px;
+  height: 160px;
+  top: 32%;
+  right: 40%;
+  background: rgba(201, 162, 74, 0.12);
   animation-delay: -7s;
 }
 
@@ -1326,11 +1333,11 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 70%);
-  opacity: 0.5;
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 28% 42%, #000 18%, transparent 68%);
+  opacity: 0.45;
 }
 
 @keyframes login-orb-drift {
@@ -1339,7 +1346,7 @@
     transform: translate(0, 0) scale(1);
   }
   50% {
-    transform: translate(18px, -22px) scale(1.06);
+    transform: translate(14px, -18px) scale(1.04);
   }
 }
 
@@ -1359,7 +1366,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 0.85rem;
-  color: #e8f4f2;
+  color: var(--mint-100);
 }
 
 .login-brand-row {
@@ -1371,8 +1378,9 @@
 }
 
 .login-brand-mark {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-  background: #f4c95f;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  background: var(--vital-400);
+  color: var(--teal-950);
 }
 
 .login-brand-text {
@@ -1384,7 +1392,7 @@
 }
 
 .login-brand-text span {
-  color: #f4c95f;
+  color: var(--vital-400);
 }
 
 .login-eyebrow {
@@ -1393,7 +1401,7 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(244, 201, 95, 0.9);
+  color: rgba(232, 244, 242, 0.72);
   animation: login-rise 0.55s ease 0.05s both;
 }
 
@@ -1410,11 +1418,11 @@
 
 .login-hero h1 em {
   font-style: italic;
-  color: #f4c95f;
+  color: var(--teal-300);
 }
 
 .login-lede {
-  color: rgba(232, 244, 242, 0.82);
+  color: rgba(230, 242, 240, 0.84);
   max-width: 36ch;
   line-height: 1.55;
   font-size: clamp(0.95rem, 1.5vw, 1.08rem);
@@ -1433,15 +1441,15 @@
 }
 
 .login-flow-pills li {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  padding: 0.32rem 0.65rem;
+  border-radius: 8px;
   color: rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 @keyframes login-rise {
@@ -1463,10 +1471,11 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  /* Sterile clinical surface — high clarity, cool undertone */
   background:
-    linear-gradient(165deg, #f7fbfa 0%, #eef6f4 48%, #f4f8f7 100%);
-  border-left: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: -18px 0 48px rgba(4, 28, 26, 0.16);
+    linear-gradient(180deg, var(--surface-1) 0%, var(--mint-50) 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: -16px 0 40px rgba(4, 56, 51, 0.14);
   overflow: auto;
   animation: login-panel-in 0.55s ease both;
 }
@@ -1478,8 +1487,12 @@
   left: 0;
   bottom: 0;
   width: 3px;
-  background: linear-gradient(180deg, #f4c95f 0%, #0d5c56 55%, transparent 100%);
-  opacity: 0.85;
+  background: linear-gradient(
+    180deg,
+    var(--teal-500) 0%,
+    var(--teal-900) 45%,
+    var(--clinical-700) 100%
+  );
   pointer-events: none;
 }
 
@@ -1497,7 +1510,7 @@
 .login-panel-head {
   margin-bottom: 1.05rem;
   padding-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(13, 92, 86, 0.1);
+  border-bottom: 1px solid var(--line);
 }
 
 .login-panel-kicker {
@@ -1506,7 +1519,7 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0d5c56;
+  color: var(--teal-700);
 }
 
 .login-panel h2 {
@@ -1514,14 +1527,14 @@
   margin: 0 0 0.25rem;
   font-size: clamp(1.45rem, 2.5vw, 1.85rem);
   letter-spacing: -0.03em;
-  color: #062e2c;
+  color: var(--teal-950);
   line-height: 1.15;
 }
 
 .login-panel-head .muted {
   margin: 0;
   font-size: 0.86rem;
-  color: rgba(6, 46, 44, 0.58);
+  color: var(--ink-muted);
 }
 
 .role-grid {
@@ -1534,11 +1547,11 @@
 }
 
 .role-card {
-  --role-accent: #0d5c56;
+  --role-accent: var(--teal-900);
   position: relative;
   text-align: left;
-  border: 1px solid rgba(13, 92, 86, 0.11);
-  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
   border-radius: 12px;
   padding: 0.72rem 0.8rem 0.72rem 0.7rem;
   display: grid;
@@ -1583,9 +1596,9 @@
 .role-card:hover,
 .role-card:focus-visible {
   transform: translateX(3px);
-  background: #fff;
-  border-color: rgba(13, 92, 86, 0.28);
-  box-shadow: 0 8px 22px rgba(6, 46, 44, 0.08);
+  background: var(--surface-1);
+  border-color: rgba(10, 79, 74, 0.28);
+  box-shadow: 0 8px 20px rgba(4, 56, 51, 0.08);
   outline: none;
 }
 
@@ -1605,8 +1618,9 @@
 
 .role-card:hover .role-card-icon,
 .role-card:focus-visible .role-card-icon {
-  color: var(--role-accent);
-  background: rgba(13, 92, 86, 0.08);
+  color: var(--teal-900);
+  background: rgba(31, 154, 140, 0.1);
+  border-color: rgba(31, 154, 140, 0.22);
 }
 
 .role-card-index {
@@ -1614,7 +1628,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(6, 46, 44, 0.32);
+  color: var(--ink-faint);
   min-width: 1.4rem;
   line-height: 1;
 }
@@ -1625,10 +1639,10 @@
   border-radius: 9px;
   display: grid;
   place-items: center;
-  color: rgba(6, 46, 44, 0.55);
-  background: rgba(13, 92, 86, 0.05);
-  border: 1px solid rgba(13, 92, 86, 0.08);
-  transition: color 0.18s ease, background 0.18s ease;
+  color: var(--teal-700);
+  background: var(--mint-100);
+  border: 1px solid rgba(10, 79, 74, 0.08);
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
 .role-card-icon svg {
@@ -1653,19 +1667,19 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(6, 46, 44, 0.48) !important;
+  color: var(--ink-faint) !important;
 }
 
 .role-card strong {
   font-family: var(--font-display);
   font-size: 0.98rem;
   line-height: 1.2;
-  color: #0a2422;
+  color: var(--ink);
   letter-spacing: -0.015em;
 }
 
 .role-card-desc {
-  color: rgba(6, 46, 44, 0.55);
+  color: var(--ink-muted);
   font-size: 0.76rem;
   line-height: 1.35;
 }
@@ -1675,7 +1689,7 @@
   height: 22px;
   display: grid;
   place-items: center;
-  color: rgba(13, 92, 86, 0.28);
+  color: rgba(10, 79, 74, 0.28);
   opacity: 0.85;
   transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
@@ -1691,29 +1705,30 @@
 .role-card.role-kitchen,
 .role-card.role-server,
 .role-card.role-nutritionist {
-  --role-accent: #0d5c56;
+  --role-accent: var(--teal-900);
 }
 
+/* Featured patient: soft clinical mint + vital gold hairline (10% accent rule) */
 .role-card.role-patient.role-card-featured {
-  background: #fff;
-  border-color: rgba(13, 92, 86, 0.22);
-  box-shadow: inset 0 0 0 1px rgba(244, 201, 95, 0.35);
+  background: linear-gradient(135deg, #fff 0%, var(--mint-50) 100%);
+  border-color: rgba(10, 79, 74, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(31, 154, 140, 0.08);
 }
 
 .role-card.role-patient.role-card-featured::before {
-  background: #f4c95f;
+  background: var(--vital-400);
   top: 12%;
   bottom: 12%;
 }
 
 .role-card.role-patient.role-card-featured .role-card-icon {
-  color: #0d5c56;
-  background: rgba(244, 201, 95, 0.18);
-  border-color: rgba(244, 201, 95, 0.35);
+  color: var(--teal-900);
+  background: rgba(201, 162, 74, 0.14);
+  border-color: rgba(201, 162, 74, 0.32);
 }
 
 .role-card.role-patient.role-card-featured .role-card-label {
-  color: #0d5c56 !important;
+  color: var(--teal-700) !important;
 }
 
 .role-email {
@@ -1724,8 +1739,8 @@
   margin-top: 0.1rem;
   padding: 0.8rem 0.85rem;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(13, 92, 86, 0.1);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   flex-shrink: 0;
 }
 
@@ -1734,7 +1749,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: rgba(6, 46, 44, 0.5);
+  color: var(--ink-muted);
 }
 
 .login-email-row {
@@ -1746,29 +1761,30 @@
 .login-email-row input {
   flex: 1;
   min-width: 0;
-  border: 1px solid rgba(13, 92, 86, 0.14);
+  border: 1px solid var(--line);
   border-radius: 9px;
   padding: 0.55rem 0.7rem;
-  background: #fff;
+  background: var(--surface-1);
   font-size: 0.9rem;
+  color: var(--ink);
 }
 
 .login-email-row input:focus {
   outline: none;
-  border-color: rgba(13, 92, 86, 0.4);
-  box-shadow: 0 0 0 3px rgba(13, 92, 86, 0.1);
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .login-roadmap {
   margin-top: 1rem;
   font-size: 0.82rem;
-  color: rgba(6, 46, 44, 0.55);
+  color: var(--ink-muted);
 }
 
 .login-roadmap summary {
   cursor: pointer;
   font-weight: 700;
-  color: #0d5c56;
+  color: var(--teal-900);
 }
 
 .login-roadmap ul {

@@ -1,19 +1,48 @@
 :root {
-  --teal-950: #062e2c;
-  --teal-900: #0d5c56;
-  --teal-700: #147a72;
-  --teal-500: #2a9d8f;
-  --mint-100: #e8f4f2;
-  --mint-50: #f3faf8;
+  /*
+   * Healthcare color system (60 / 30 / 10)
+   * 60% sterile neutrals · 30% clinical teal (trust / hygiene) · 10% vital gold (nutrition cue)
+   * Analogous teal–mint for calm; complementary gold for CTAs; coral reserved for alerts.
+   */
+  --teal-950: #043833;
+  --teal-900: #0a4f4a;
+  --teal-800: #0d5c56;
+  --teal-700: #12756c;
+  --teal-500: #1f9a8c;
+  --teal-300: #5cb8ad;
+
+  --mint-100: #e6f2f0;
+  --mint-50: #f4faf9;
   --cream-soft: #f7faf9;
-  --amber-400: #f4c95f;
-  --amber-500: #e9b949;
-  --coral-500: #e07a5f;
-  --ink: #132826;
-  --ink-muted: #4a635f;
-  --line: rgba(13, 92, 86, 0.12);
-  --shadow: 0 18px 50px rgba(6, 46, 44, 0.12);
-  --radius: 18px;
+
+  --surface-0: #f3f7f6;
+  --surface-1: #ffffff;
+  --surface-2: #eaf2f0;
+
+  /* Vital gold — warm complementary accent (appetite / highlight), never dominant */
+  --vital-400: #c9a24a;
+  --vital-500: #b8902f;
+  --amber-400: var(--vital-400);
+  --amber-500: var(--vital-500);
+
+  /* Clinical blue — secondary trust for informational chrome */
+  --clinical-700: #1a5f7a;
+  --clinical-500: #2a7a96;
+
+  /* Status — muted, medical (not neon) */
+  --success-600: #1a7a4c;
+  --warning-500: #b87a1a;
+  --danger-500: #c45c4a;
+  --coral-500: var(--danger-500);
+
+  --ink: #132624;
+  --ink-muted: #4a605c;
+  --ink-faint: #6a7f7a;
+  --line: rgba(10, 79, 74, 0.12);
+  --focus-ring: rgba(31, 154, 140, 0.32);
+  --shadow: 0 16px 40px rgba(4, 56, 51, 0.1);
+  --radius: 16px;
+
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Manrope', system-ui, sans-serif;
 }
@@ -43,9 +72,9 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(42, 157, 143, 0.18), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(244, 201, 95, 0.2), transparent 50%),
-    linear-gradient(165deg, #f3faf8 0%, #eef6f4 45%, #f8fbfa 100%);
+    radial-gradient(1100px 520px at 8% -8%, rgba(31, 154, 140, 0.12), transparent 55%),
+    radial-gradient(800px 420px at 100% 0%, rgba(26, 95, 122, 0.06), transparent 48%),
+    linear-gradient(168deg, var(--surface-0) 0%, var(--mint-50) 42%, #f8fbfa 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -67,5 +96,10 @@ img {
 }
 
 ::selection {
-  background: rgba(42, 157, 143, 0.25);
+  background: rgba(31, 154, 140, 0.22);
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal-500);
+  outline-offset: 2px;
 }

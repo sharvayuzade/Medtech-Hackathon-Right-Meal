@@ -1,0 +1,16 @@
+---
+description: Always commit and push to GitHub after every change set
+alwaysApply: true
+---
+
+# Auto commit & push
+
+After finishing any code, UI, or config change in this repo:
+
+1. Run a quick build/check when relevant
+2. `git add` the changed files (never secrets like `.env`)
+3. Create a concise commit with a clear message
+4. `git push -u origin HEAD` immediately — do not wait for the user to ask
+5. Confirm push succeeded (`git status` clean / up to date with origin)
+
+Do this every turn that produces file changes. The user should never need to ask to push for deployment updates.

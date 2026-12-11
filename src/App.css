@@ -1651,7 +1651,7 @@
 }
 
 .login-layer-brand {
-  padding-top: 0.35rem;
+  padding-top: calc(0.35rem + 4px);
   padding-bottom: 0.15rem;
   text-align: center;
   animation: login-rise 0.55s ease both;

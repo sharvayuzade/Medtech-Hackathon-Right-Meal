@@ -102,8 +102,17 @@ export default function DietitianPortal() {
   const [customName, setCustomName] = useState('')
   const [customGrams, setCustomGrams] = useState(100)
   const [customNote, setCustomNote] = useState('')
+  const [openFoodGroup, setOpenFoodGroup] = useState('protein')
+  const [foodQuery, setFoodQuery] = useState('')
   const { focus, clearFocus } = useNavFocus()
   const { openPhase2 } = usePhase2()
+
+  useEffect(() => {
+    setFoodQuery('')
+    if (liquidMode) setOpenFoodGroup('clear')
+    else if (softMode || pureeMode) setOpenFoodGroup('protein')
+    else setOpenFoodGroup('all')
+  }, [texture, liquidMode, softMode, pureeMode, patientId])
 
   const nutrients = useMemo(() => calcNutrients(items), [items])
   const caps = useMemo(() => clinicalCapsForRx(rx, patient), [rx, patient])
@@ -283,6 +292,36 @@ export default function DietitianPortal() {
       })}
     </div>
   )
+
+  const renderFoodGroup = (id, label, list) => {
+    if (!list?.length) return null
+    const q = foodQuery.trim().toLowerCase()
+    const filtered = q ? list.filter((f) => f.name.toLowerCase().includes(q)) : list
+    if (q && !filtered.length) return null
+    const forceOpen = !!q
+    const open = forceOpen || openFoodGroup === id
+    const onTray = list.filter((f) => items.some((i) => i.foodId === f.id)).length
+    return (
+      <div key={id} className={`food-group-acc${open ? ' is-open' : ''}`}>
+        <button
+          type="button"
+          className="food-group-acc-trigger"
+          aria-expanded={open}
+          onClick={() => setOpenFoodGroup(open && !forceOpen ? '' : id)}
+        >
+          <span className="food-group-acc-label">{label}</span>
+          <span className="food-group-acc-meta">
+            {filtered.length}
+            {onTray ? ` · ${onTray} on tray` : ''}
+          </span>
+          <span className="food-group-acc-chevron" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+        {open ? <div className="food-group-acc-body">{renderFoodChips(filtered)}</div> : null}
+      </div>
+    )
+  }
 
   const saveDraft = () => {
     if (!rx || !patient) return
@@ -651,93 +690,78 @@ export default function DietitianPortal() {
                       {softMode ? ' (soft solids)' : ''}
                       {pureeMode ? ' (puree / mash)' : ''}
                     </span>
+                    <label className="food-picker-search">
+                      <span className="sr-only">Search foods</span>
+                      <input
+                        type="search"
+                        value={foodQuery}
+                        onChange={(e) => setFoodQuery(e.target.value)}
+                        placeholder="Search foods… (e.g. paneer, dal, broth)"
+                      />
+                    </label>
                     {liquidMode ? (
-                      <div className="liquid-food-sections">
+                      <div className="liquid-food-sections food-group-acc-list">
                         {texture !== 'clear_liquid' && texture !== 'full_liquid' ? (
                           <p className="muted tiny">
-                            Clear / full / fortified liquids for calorie–protein targets. Solids
-                            (roti, rice, paneer) are hidden for this Rx.
+                            Open a group or search — solids stay hidden for this Rx.
                           </p>
                         ) : null}
-                        {texture !== 'full_liquid' && liquidGroups.clear.length ? (
-                          <div>
-                            <strong className="liquid-group-label">Clear liquids</strong>
-                            {renderFoodChips(liquidGroups.clear)}
-                          </div>
-                        ) : null}
-                        {texture !== 'clear_liquid' && liquidGroups.full.length ? (
-                          <div>
-                            <strong className="liquid-group-label">Full liquids</strong>
-                            {renderFoodChips(liquidGroups.full)}
-                          </div>
-                        ) : null}
-                        {texture !== 'clear_liquid' && liquidGroups.fortified.length ? (
-                          <div>
-                            <strong className="liquid-group-label">
-                              Fortified / high protein–calorie
-                            </strong>
-                            {renderFoodChips(liquidGroups.fortified)}
-                          </div>
-                        ) : null}
-                        {texture === 'clear_liquid' && liquidGroups.clear.length
-                          ? renderFoodChips(liquidGroups.clear)
+                        {texture !== 'full_liquid'
+                          ? renderFoodGroup('clear', 'Clear liquids', liquidGroups.clear)
+                          : null}
+                        {texture !== 'clear_liquid'
+                          ? renderFoodGroup('full', 'Full liquids', liquidGroups.full)
+                          : null}
+                        {texture !== 'clear_liquid'
+                          ? renderFoodGroup(
+                              'fortified',
+                              'Fortified / high protein–calorie',
+                              liquidGroups.fortified,
+                            )
+                          : null}
+                        {texture === 'clear_liquid'
+                          ? renderFoodGroup('clear', 'Clear liquids', liquidGroups.clear)
                           : null}
                       </div>
                     ) : softMode || pureeMode ? (
-                      <div className="liquid-food-sections">
+                      <div className="liquid-food-sections food-group-acc-list">
                         <p className="muted tiny">
                           {pureeMode
-                            ? 'Puree / mash only — smooth, no lumps. Soft cubes that are not mashable are hidden.'
-                            : 'Soft solids for easy chew/swallow — IFCT / INDB / USDA estimates (demo).'}{' '}
+                            ? 'Puree / mash only — pick a group or search.'
+                            : 'Soft solids — open one group at a time, or search.'}{' '}
                           Liquids optional below.
                         </p>
-                        {softGroups.protein.length ? (
-                          <div>
-                            <strong className="liquid-group-label">
-                              {pureeMode ? 'Puree protein' : 'Soft protein'}
-                            </strong>
-                            {renderFoodChips(softGroups.protein)}
-                          </div>
-                        ) : null}
-                        {softGroups.cereal.length ? (
-                          <div>
-                            <strong className="liquid-group-label">
-                              {pureeMode ? 'Puree cereals / grains' : 'Soft cereals / grains'}
-                            </strong>
-                            {renderFoodChips(softGroups.cereal)}
-                          </div>
-                        ) : null}
-                        {softGroups.veg.length ? (
-                          <div>
-                            <strong className="liquid-group-label">
-                              {pureeMode ? 'Puree / mashed vegetables' : 'Soft vegetables'}
-                            </strong>
-                            {renderFoodChips(softGroups.veg)}
-                          </div>
-                        ) : null}
-                        {softGroups.fruit.length || softGroups.dairy.length ? (
-                          <div>
-                            <strong className="liquid-group-label">
-                              {pureeMode ? 'Mashed fruit & dairy' : 'Soft fruit & dairy'}
-                            </strong>
-                            {renderFoodChips([...softGroups.fruit, ...softGroups.dairy])}
-                          </div>
-                        ) : null}
-                        {softGroups.fat.length ? (
-                          <div>
-                            <strong className="liquid-group-label">Fat enrichment</strong>
-                            {renderFoodChips(softGroups.fat)}
-                          </div>
-                        ) : null}
-                        {softGroups.liquids.length ? (
-                          <div>
-                            <strong className="liquid-group-label">Also OK · liquids</strong>
-                            {renderFoodChips(softGroups.liquids)}
-                          </div>
-                        ) : null}
+                        {renderFoodGroup(
+                          'protein',
+                          pureeMode ? 'Puree protein' : 'Soft protein',
+                          softGroups.protein,
+                        )}
+                        {renderFoodGroup(
+                          'cereal',
+                          pureeMode ? 'Puree cereals / grains' : 'Soft cereals / grains',
+                          softGroups.cereal,
+                        )}
+                        {renderFoodGroup(
+                          'veg',
+                          pureeMode ? 'Puree / mashed vegetables' : 'Soft vegetables',
+                          softGroups.veg,
+                        )}
+                        {renderFoodGroup(
+                          'fruit-dairy',
+                          pureeMode ? 'Mashed fruit & dairy' : 'Soft fruit & dairy',
+                          [...softGroups.fruit, ...softGroups.dairy],
+                        )}
+                        {renderFoodGroup('fat', 'Fat enrichment', softGroups.fat)}
+                        {renderFoodGroup('liquids', 'Also OK · liquids', softGroups.liquids)}
                       </div>
                     ) : (
-                      renderFoodChips(textureFoods)
+                      <div className="food-group-acc-list">
+                        {renderFoodGroup(
+                          'all',
+                          'All foods for this texture',
+                          textureFoods,
+                        )}
+                      </div>
                     )}
                   </div>
 

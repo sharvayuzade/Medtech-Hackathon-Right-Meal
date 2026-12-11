@@ -3,7 +3,6 @@ import { useAuth } from '../auth/AuthContext'
 import { usePhase2 } from '../Phase2Context'
 import { LanguageToggle, useI18n } from '../i18n/I18nContext'
 import FloatingFoods from './FloatingFoods'
-import RoleSwitcher from './RoleSwitcher'
 
 function BrandMark() {
   return (
@@ -59,7 +58,6 @@ export default function AppShell({ children, subtitle, actions }) {
             <div className="user-chip">
               <span className={`role-badge role-${user.role}`}>{roleLabel}</span>
               <LanguageToggle compact />
-              <RoleSwitcher />
               <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
                 {t('logout')}
               </button>

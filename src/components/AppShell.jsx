@@ -2,6 +2,7 @@ import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { usePhase2 } from '../Phase2Context'
 import FloatingFoods from './FloatingFoods'
+import RoleSwitcher from './RoleSwitcher'
 
 function BrandMark() {
   return (
@@ -54,6 +55,7 @@ export default function AppShell({ children, subtitle, actions }) {
           {user ? (
             <div className="user-chip">
               <span className={`role-badge role-${user.role}`}>{roleLabel}</span>
+              <RoleSwitcher />
               <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
                 Logout
               </button>

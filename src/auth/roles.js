@@ -44,7 +44,7 @@ export const PHASE2_ROLES = {
 
 export const DEMO_USERS = Object.values(ROLES).map((r) => ({
   email: r.email,
-  name: `${r.label} Demo`,
+  name: r.label,
   role: r.id,
 }))
 
@@ -52,7 +52,7 @@ export function resolveDemoUser(emailOrRole) {
   const raw = (emailOrRole || '').trim().toLowerCase()
   if (ROLES[raw]) {
     const r = ROLES[raw]
-    return { email: r.email, name: `${r.label} Demo`, role: r.id }
+    return { email: r.email, name: r.label, role: r.id }
   }
   return DEMO_USERS.find((u) => u.email.toLowerCase() === raw) || null
 }

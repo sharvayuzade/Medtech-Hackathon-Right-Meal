@@ -1125,7 +1125,115 @@
 .user-chip {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.role-switcher {
+  position: relative;
+}
+
+.role-switcher-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--teal-900);
+  font-weight: 700;
+}
+
+.role-switcher-trigger svg {
+  transition: transform 0.18s ease;
+}
+
+.role-switcher.is-open .role-switcher-trigger svg {
+  transform: rotate(180deg);
+}
+
+.role-switcher-menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  padding: 0.45rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-1, #fff);
+  box-shadow: 0 14px 32px rgba(4, 56, 51, 0.14);
+  animation: role-switch-in 0.16s ease both;
+}
+
+@keyframes role-switch-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.role-switcher-hint {
+  margin: 0 0 0.35rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+.role-switcher-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 0.05rem 0.5rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  padding: 0.5rem 0.55rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.role-switcher-item:hover:not(:disabled) {
+  background: var(--mint-100, rgba(13, 92, 86, 0.08));
+}
+
+.role-switcher-item.is-active {
+  background: rgba(31, 154, 140, 0.1);
+  cursor: default;
+}
+
+.role-switcher-item-label {
+  grid-column: 1;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--teal-950, var(--ink));
+}
+
+.role-switcher-item-desc {
+  grid-column: 1;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.role-switcher-now {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal-700);
 }
 
 .user-name {

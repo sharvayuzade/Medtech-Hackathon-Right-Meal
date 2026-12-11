@@ -1,5 +1,6 @@
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
+import { usePhase2 } from '../Phase2Context'
 import { LanguageToggle, useI18n } from '../i18n/I18nContext'
 
 function BrandMark() {
@@ -24,6 +25,7 @@ export function BrandMarkOnly() {
 export default function AppShell({ children, subtitle, actions }) {
   const { user, logout } = useAuth()
   const { t } = useI18n()
+  const phase2 = usePhase2()
   const role = ROLES[user?.role]
   const translated = user?.role ? t(`role_${user.role}`) : ''
   const roleLabel =
@@ -47,6 +49,11 @@ export default function AppShell({ children, subtitle, actions }) {
         <div className="topbar-right">
           <LanguageToggle compact />
           {actions}
+          {typeof phase2?.openPhase2 === 'function' ? (
+            <button type="button" className="btn btn-ghost btn-sm phase2-chip" onClick={phase2.openPhase2}>
+              Phase 2
+            </button>
+          ) : null}
           {user ? (
             <div className="user-chip">
               <span className={`role-badge role-${user.role}`}>{roleLabel}</span>

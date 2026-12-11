@@ -10,15 +10,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1.15rem;
   position: sticky;
   top: 0;
   z-index: 20;
   backdrop-filter: blur(14px);
-  background: rgba(243, 250, 248, 0.78);
+  background: rgba(243, 250, 248, 0.92);
   border-bottom: 1px solid var(--line);
   max-width: 100%;
+  flex-wrap: wrap;
+  box-sizing: border-box;
 }
 
 .brand {
@@ -87,10 +89,10 @@
 
 .main {
   flex: 1;
-  width: min(1120px, calc(100% - 1.5rem));
+  width: min(1180px, calc(100% - 2rem));
   max-width: 100%;
   margin: 0 auto;
-  padding: 1rem 0.75rem 2rem;
+  padding: 1.25rem 1rem 2.5rem;
   min-width: 0;
   box-sizing: border-box;
 }
@@ -269,6 +271,69 @@
 /* ——— Shared panels ——— */
 .panel {
   animation: rise 0.55s ease both;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 10px 28px rgba(6, 46, 44, 0.05);
+}
+
+.panel > h3 {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.panel form,
+.rx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.panel form label:not(.check-inline),
+.rx-form label:not(.check-inline),
+.field-block > label,
+.field-row > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.panel form input,
+.panel form select,
+.panel form textarea,
+.rx-form input,
+.rx-form select,
+.rx-form textarea,
+.field-block input,
+.field-block select,
+.field-block textarea,
+.field-row input,
+.field-row select,
+.field-row textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.panel form .btn,
+.rx-form .btn {
+  align-self: flex-start;
+  margin-top: 0.25rem;
 }
 
 .panel-head {
@@ -1084,8 +1149,7 @@
   min-height: 100dvh;
   max-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
   gap: 0;
   overflow: hidden;
   background:
@@ -1096,21 +1160,18 @@
 
 .login-lang {
   position: absolute;
-  top: 0.65rem;
-  right: 0.75rem;
+  top: 1rem;
+  right: 1rem;
   z-index: 5;
 }
 
 .login-hero {
   min-width: 0;
-  min-height: 0;
-  padding: clamp(1rem, 2.5vw, 2.25rem);
-  padding-top: clamp(2.5rem, 4vw, 3rem);
+  padding: clamp(2rem, 5vw, 3.5rem);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.55rem;
-  overflow: auto;
+  gap: 0.9rem;
 }
 
 .login-brand-row {
@@ -1133,7 +1194,7 @@
 
 .login-hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 3.6vw, 2.85rem);
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
   margin: 0;
@@ -1148,53 +1209,53 @@
 .login-hero > p {
   color: var(--ink-muted);
   max-width: 40ch;
-  line-height: 1.45;
-  font-size: clamp(0.85rem, 1.4vw, 0.98rem);
+  line-height: 1.55;
+  font-size: clamp(0.92rem, 1.5vw, 1.05rem);
   margin: 0;
 }
 
 .login-hero .demo-path {
-  margin-top: 0.25rem;
-  padding: 0.65rem 0.8rem;
+  margin-top: 0.35rem;
+  padding: 0.9rem 1rem;
   max-width: 42ch;
 }
 
 .login-hero .demo-path ol {
-  margin: 0.35rem 0 0;
-  padding-left: 1.1rem;
-  font-size: 0.78rem;
-  line-height: 1.4;
+  margin: 0.45rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--ink-muted);
 }
 
 .login-panel {
   min-width: 0;
   min-height: 0;
-  padding: clamp(0.85rem, 2vw, 1.5rem);
-  padding-top: clamp(2.4rem, 3vw, 2.75rem);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
   display: flex;
   flex-direction: column;
+  justify-content: safe center;
   background: rgba(255, 255, 255, 0.78);
   border-left: 1px solid var(--line);
-  overflow: auto;
+  overflow-y: auto;
 }
 
 .login-panel h2 {
   font-family: var(--font-display);
-  margin: 0 0 0.15rem;
-  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
 }
 
 .login-panel > .muted {
-  margin: 0 0 0.4rem;
-  font-size: 0.82rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
 }
 
 .role-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.4rem;
-  margin: 0.25rem 0 0.55rem;
+  gap: 0.65rem;
+  margin: 0.35rem 0 1rem;
   flex: 0 0 auto;
   align-content: start;
 }
@@ -1203,11 +1264,11 @@
   text-align: left;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 12px;
-  padding: 0.5rem 0.7rem;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.08rem;
+  gap: 0.2rem;
   width: 100%;
   max-width: 100%;
   transition: 0.2s ease;
@@ -1220,7 +1281,7 @@
 }
 
 .role-card-label {
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1229,19 +1290,19 @@
 
 .role-card strong {
   font-family: var(--font-display);
-  font-size: 0.95rem;
-  line-height: 1.2;
+  font-size: 1.05rem;
+  line-height: 1.25;
 }
 
 .role-card span:nth-of-type(2) {
   color: var(--ink-muted);
-  font-size: 0.75rem;
-  line-height: 1.3;
+  font-size: 0.84rem;
+  line-height: 1.35;
 }
 
 .role-email {
-  margin-top: 0.1rem;
-  font-size: 0.68rem;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-muted);
   overflow-wrap: anywhere;
@@ -1261,78 +1322,60 @@
   color: var(--ink-muted);
 }
 
-/* Short viewports: keep two columns, compress copy */
-@media (max-height: 780px) {
-  .login-hero .demo-path {
-    display: none;
-  }
-
-  .role-card span:nth-of-type(2),
-  .role-email {
-    display: none;
-  }
-
-  .role-card {
-    padding: 0.42rem 0.65rem;
-  }
-
-  .role-grid {
-    gap: 0.32rem;
-  }
-}
-
-/* Narrow panels: stack, denser roles */
-@media (max-width: 700px) {
+@media (max-width: 860px) {
   .login-page {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
-    max-height: 100dvh;
-    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+    min-height: 100dvh;
   }
 
   .login-hero {
-    padding: 2.6rem 1rem 0.75rem;
-    justify-content: flex-start;
-    overflow: hidden;
-    flex: 0 0 auto;
+    padding: 1.75rem 1.1rem;
+    gap: 0.7rem;
   }
 
   .login-hero h1 {
-    font-size: clamp(1.55rem, 7vw, 2.1rem);
-  }
-
-  .login-hero > p {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: clamp(1.7rem, 4.5vw, 2.3rem);
   }
 
   .login-hero .demo-path {
-    display: none;
+    padding: 0.75rem 0.85rem;
+  }
+
+  .login-hero .demo-path ol {
+    font-size: 0.8rem;
+  }
+
+  .login-panel {
+    padding: 1.5rem 1rem;
+  }
+
+  .role-card {
+    padding: 0.7rem 0.85rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    max-height: none;
+    overflow: auto;
+  }
+
+  .login-hero {
+    padding: 3rem 1.15rem 1rem;
   }
 
   .login-panel {
     border-left: none;
     border-top: 1px solid var(--line);
-    padding: 0.85rem 1rem 1rem;
-    overflow: auto;
-  }
-
-  .role-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .role-card span:nth-of-type(2),
-  .role-email {
-    display: none;
+    padding: 1.25rem 1.15rem 2rem;
+    justify-content: flex-start;
+    overflow: visible;
   }
 }
 
-@media (max-width: 420px) {
-  .role-grid {
-    grid-template-columns: 1fr;
-  }
+.phase2-chip {
+  opacity: 0.75;
 }
 
 .email-login label {
@@ -2058,8 +2101,8 @@
 
 .dash-grid {
   display: grid;
-  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
-  gap: 0.85rem;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: 1.15rem;
   max-width: 100%;
 }
 
@@ -2067,8 +2110,18 @@
   min-width: 0;
 }
 
+.patient-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .server-grid {
-  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+}
+
+.panel-subhead {
+  margin: 1.35rem 0 0.65rem !important;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
 }
 
 .patient-list {
@@ -2119,13 +2172,16 @@
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin: 0.75rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 0;
 }
 
 .field-block {
-  margin: 0.75rem 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .chip-toggle-row,
@@ -2434,9 +2490,20 @@
 }
 
 .check-inline {
-  flex-direction: row;
+  display: flex !important;
+  flex-direction: row !important;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+
+.check-inline input {
+  width: auto !important;
+  margin: 0;
 }
 
 .muted.tiny {
@@ -2462,23 +2529,40 @@
   color: #1f4b6e;
 }
 
-@media (max-width: 900px) {
-  .dash-grid,
-  .server-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 980px) {
+  .dash-grid {
+    grid-template-columns: minmax(180px, 210px) minmax(0, 1fr);
   }
-  .field-row,
-  .target-row {
+
+  .server-grid,
+  .patient-grid {
     grid-template-columns: 1fr;
   }
 
-  .topbar {
-    flex-wrap: wrap;
-    align-items: flex-start;
+  .field-row,
+  .target-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .kpi {
+    padding: 0.7rem 0.55rem;
+  }
+
+  .kpi span {
+    font-size: 0.65rem;
+  }
+
+  .kpi strong {
+    font-size: 1.2rem;
   }
 
   .topbar-right {
     width: 100%;
+    justify-content: flex-start;
   }
 
   .brand-sub {
@@ -2486,29 +2570,45 @@
     white-space: normal;
   }
 
-  .phase2-bar {
-    justify-content: flex-end;
+  .phase2-chip {
+    display: none;
   }
 
-  .phase2-bar .btn {
-    width: auto;
-    font-size: 0.75rem;
-    padding: 0.35rem 0.65rem;
+  .page-head {
+    margin-bottom: 1.15rem;
   }
 
   .page-head h1 {
-    font-size: clamp(1.45rem, 5vw, 2rem);
+    font-size: clamp(1.55rem, 5vw, 2.1rem);
   }
 
   .page-head .lede {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
   }
 
-  .kpi {
-    padding: 0.65rem 0.75rem;
+  .panel {
+    padding: 1.15rem 1.1rem;
   }
 
-  .kpi strong {
-    font-size: 1.25rem;
+  .main {
+    width: calc(100% - 1.25rem);
+    padding: 1.1rem 0.65rem 2rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .dash-grid,
+  .server-grid,
+  .patient-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-row,
+  .target-row {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

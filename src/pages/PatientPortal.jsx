@@ -81,7 +81,7 @@ export default function PatientPortal() {
         </div>
       </section>
 
-      <div className="dash-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+      <div className="dash-grid patient-grid">
         <div className="panel">
           <h3>Preferences</h3>
           <form onSubmit={savePrefs}>
@@ -107,7 +107,7 @@ export default function PatientPortal() {
             {prefMsg ? <p className="comorbidity">{prefMsg}</p> : null}
           </form>
 
-          <h3 style={{ marginTop: '1.25rem' }}>Approved upcoming</h3>
+          <h3 className="panel-subhead">Approved upcoming</h3>
           <ul className="history-list">
             {upcoming.length === 0 ? (
               <li className="muted">None yet</li>
@@ -136,24 +136,26 @@ export default function PatientPortal() {
                 ))}
               </select>
             </label>
-            <label>
-              Rating (1–5)
-              <input
-                type="number"
-                min={1}
-                max={5}
-                value={rating}
-                onChange={(e) => setRating(Number(e.target.value))}
-              />
-            </label>
-            <label>
-              Spice
-              <select value={spice} onChange={(e) => setSpice(e.target.value)}>
-                <option value="too_spicy">Too spicy</option>
-                <option value="just_right">Just right</option>
-                <option value="bland">Not spicy enough</option>
-              </select>
-            </label>
+            <div className="field-row">
+              <label>
+                Rating (1–5)
+                <input
+                  type="number"
+                  min={1}
+                  max={5}
+                  value={rating}
+                  onChange={(e) => setRating(Number(e.target.value))}
+                />
+              </label>
+              <label>
+                Spice
+                <select value={spice} onChange={(e) => setSpice(e.target.value)}>
+                  <option value="too_spicy">Too spicy</option>
+                  <option value="just_right">Just right</option>
+                  <option value="bland">Not spicy enough</option>
+                </select>
+              </label>
+            </div>
             <label>
               How much eaten?
               <select value={intake} onChange={(e) => setIntake(e.target.value)}>

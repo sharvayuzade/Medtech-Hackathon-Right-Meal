@@ -37,7 +37,7 @@ export const FOOD_FACTS = [
     emoji: '🍌',
     hue: '#d4a017',
     tint: '#fbf0c8',
-    image: img('photo-1488477181946-6428a0291777'),
+    image: img('photo-1476224203421-9ac39bcb3327'),
     fact: 'A medium banana (~100–120 g) offers soft texture and potassium — useful on soft diets when K is not restricted.',
   },
   {

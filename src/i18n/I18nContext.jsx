@@ -92,6 +92,15 @@ export function LanguageToggle({ compact = false }) {
         title={current?.name}
         onClick={() => setOpen((v) => !v)}
       >
+        <svg className="lang-switcher-globe" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.7" />
+          <path
+            d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9s1.3-6.2 3.8-9z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          />
+        </svg>
         <span className="lang-switcher-code">{current?.label}</span>
         <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
           <path

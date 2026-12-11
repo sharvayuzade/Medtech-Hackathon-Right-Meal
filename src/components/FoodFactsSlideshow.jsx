@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import { FOOD_FACTS } from '../data/foodFacts'
+import { useI18n } from '../i18n/I18nContext'
 
-const HOLD_MS = 5000
+const HOLD_MS = 5500
+const MEAL_IMG =
+  'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=640&q=80'
 
 export default function FoodFactsSlideshow() {
+  const { t } = useI18n()
   const [index, setIndex] = useState(0)
-  const [phase, setPhase] = useState('in') // in | hold | out
+  const [phase, setPhase] = useState('in')
   const total = FOOD_FACTS.length
   const fact = FOOD_FACTS[index]
 
@@ -24,33 +28,38 @@ export default function FoodFactsSlideshow() {
   }, [index, total])
 
   return (
-    <section className="login-facts" aria-label="Food facts slideshow">
-      <div className="login-facts-stage">
-        <article
-          key={fact.id}
-          className={`login-fact-slide is-${phase}`}
-          style={{
-            '--fact-hue': fact.hue,
-            '--fact-tint': fact.tint,
-          }}
-        >
-          <span className="login-fact-blob b1" aria-hidden="true" />
-          <span className="login-fact-blob b2" aria-hidden="true" />
-          <span className="login-fact-float" aria-hidden="true">
-            {fact.emoji}
-          </span>
-          <span className="login-fact-float login-fact-float-b" aria-hidden="true">
-            {fact.emoji}
-          </span>
-          <div className="login-fact-copy">
-            <p className="login-fact-kicker">
-              Fact {index + 1} / {total}
-            </p>
-            <h3>{fact.food}</h3>
-            <p>{fact.fact}</p>
-          </div>
-        </article>
+    <section className="login-nutrition-banner" aria-label={t('login_nutrition_kicker')}>
+      <div className="login-nutrition-media" aria-hidden="true">
+        <img src={MEAL_IMG} alt="" />
       </div>
+
+      <div className="login-nutrition-copy">
+        <p className="login-nutrition-kicker">{t('login_nutrition_kicker')}</p>
+        <div className={`login-nutrition-slide is-${phase}`} key={fact.id}>
+          <h3>{fact.food}</h3>
+          <p>{fact.fact}</p>
+        </div>
+        <p className="login-nutrition-bullets">{t('login_nutrition_bullets')}</p>
+      </div>
+
+      <div className="login-nutrition-pulse" aria-hidden="true">
+        <svg viewBox="0 0 120 88" fill="none">
+          <path
+            d="M58 72c18-10 30-24 30-40 0-12-8-20-18-20-7 0-12 3.5-18 10C46 15.5 41 12 34 12 24 12 16 20 16 32c0 16 12 30 30 40z"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12 44h18l8-14 10 28 8-18h22"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
       <div className="login-fact-dots" aria-hidden="true">
         {FOOD_FACTS.map((f, i) => (
           <button

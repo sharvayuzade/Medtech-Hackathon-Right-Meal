@@ -1,6 +1,7 @@
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { usePhase2 } from '../Phase2Context'
+import FloatingFoods from './FloatingFoods'
 
 function BrandMark() {
   return (
@@ -29,6 +30,7 @@ export default function AppShell({ children, subtitle, actions }) {
 
   return (
     <div className="app-shell">
+      <FloatingFoods />
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">

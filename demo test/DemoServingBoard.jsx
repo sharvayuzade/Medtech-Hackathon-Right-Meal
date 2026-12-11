@@ -39,12 +39,16 @@ export default function DemoServingBoard() {
 
           <dl className="demo-serving-meta">
             <div>
-              <dt>Bed</dt>
-              <dd>{s.bed}</dd>
+              <dt>Bed no</dt>
+              <dd className="meta-big">{s.bed}</dd>
             </div>
             <div>
-              <dt>Ward</dt>
-              <dd>{s.ward}</dd>
+              <dt>Ward no</dt>
+              <dd className="meta-big">{s.ward}</dd>
+            </div>
+            <div className="demo-serving-dabba">
+              <dt>Dabba no</dt>
+              <dd className="meta-dabba">{s.dabbaNumber}</dd>
             </div>
             <div className="demo-serving-dx">
               <dt>Diagnosis</dt>

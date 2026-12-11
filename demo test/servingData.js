@@ -13,6 +13,7 @@ export const DEMO_SERVING = {
   patientName: 'Meera Iyer',
   bed: '08',
   ward: 'Ward 4C',
+  dabbaNumber: 'D-24',
   diagnosis: 'CKD Stage 3',
   mealSlot: currentMealSlot(),
   servedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

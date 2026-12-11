@@ -11,21 +11,28 @@ import KitchenPortal from './pages/KitchenPortal'
 import ServerPortal from './pages/ServerPortal'
 import PatientPortal from './pages/PatientPortal'
 import CriticalCareStub from './pages/CriticalCareStub'
+import DemoServingBoard from '../demo test/DemoServingBoard'
 import { hospitalStore } from './data/hospital'
 import { parseVerifyHash } from './utils/qr'
 
-function useHashVerifyId() {
-  const [id, setId] = useState(() => parseVerifyHash(window.location.hash))
+function useHashRoute() {
+  const [hash, setHash] = useState(() => window.location.hash)
   useEffect(() => {
-    const onHash = () => setId(parseVerifyHash(window.location.hash))
+    const onHash = () => setHash(window.location.hash)
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  return id
+  return hash
+}
+
+function useHashVerifyId() {
+  const hash = useHashRoute()
+  return parseVerifyHash(hash)
 }
 
 export default function App() {
   const { user, isAuthenticated, logout } = useAuth()
+  const hash = useHashRoute()
   const verifyToken = useHashVerifyId()
   const [phase2, setPhase2] = useState(false)
 
@@ -34,6 +41,10 @@ export default function App() {
       logout()
     }
   }, [user, logout])
+
+  if (/^#\/?demo-test\/?$/.test(hash)) {
+    return <DemoServingBoard />
+  }
 
   if (!isAuthenticated || !ROLES[user?.role]) {
     return <Login />

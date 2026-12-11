@@ -57,7 +57,8 @@ export default function ServerPortal({ initialPatientId }) {
   }
 
   const onNo = () => {
-    const result = confirmDeliveryNo(ticket.id, reason, 'Server Demo')
+    const reasonLabel = DISCREPANCY_REASONS.find((r) => r.id === reason)?.label || reason
+    const result = confirmDeliveryNo(ticket.id, reasonLabel, 'Server Demo')
     if (result.error) {
       setMsg(`Error: ${result.error}`)
       return
@@ -183,7 +184,7 @@ export default function ServerPortal({ initialPatientId }) {
                       Discrepancy reason
                       <select value={reason} onChange={(e) => setReason(e.target.value)}>
                         {DISCREPANCY_REASONS.map((r) => (
-                          <option key={r.id} value={r.label}>
+                          <option key={r.id} value={r.id}>
                             {r.label}
                           </option>
                         ))}

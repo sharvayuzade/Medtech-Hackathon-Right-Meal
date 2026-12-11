@@ -4,6 +4,22 @@ import NotificationBell from '../components/NotificationBell'
 import { FOOD_DB, MEAL_SLOTS, calcNutrients, getFood } from '../data/foodDatabase'
 import { useHospital } from '../hooks/useHospital'
 
+const BASE_TRAY = [
+  { foodId: 'khichdi', grams: 180 },
+  { foodId: 'dal', grams: 100 },
+  { foodId: 'veg', grams: 120 },
+  { foodId: 'curd', grams: 80 },
+  { foodId: 'fruit', grams: 50 },
+]
+
+function defaultTrayForPatient(patient) {
+  const allergies = patient?.allergies || []
+  return BASE_TRAY.filter((it) => {
+    const food = getFood(it.foodId)
+    return !food?.allergens?.some((a) => allergies.includes(a))
+  })
+}
+
 export default function DietitianPortal() {
   const {
     patients,
@@ -25,13 +41,9 @@ export default function DietitianPortal() {
   const prefs = patientPrefs[patientId] || {}
 
   const [mealSlot, setMealSlot] = useState('lunch')
-  const [items, setItems] = useState([
-    { foodId: 'khichdi', grams: 180 },
-    { foodId: 'dal', grams: 100 },
-    { foodId: 'veg', grams: 120 },
-    { foodId: 'curd', grams: 80 },
-    { foodId: 'fruit', grams: 50 },
-  ])
+  const [items, setItems] = useState(() =>
+    defaultTrayForPatient(patients.find((p) => p.id === 'p-meera')),
+  )
   const [spiceLevel, setSpiceLevel] = useState('mild')
   const [prepNotes, setPrepNotes] = useState('Low salt; soft texture; no nuts')
   const [kcalTarget, setKcalTarget] = useState(1600)
@@ -41,8 +53,28 @@ export default function DietitianPortal() {
 
   const nutrients = useMemo(() => calcNutrients(items), [items])
 
+  const selectPatient = (id) => {
+    const next = patients.find((p) => p.id === id)
+    setPatientId(id)
+    setDraftId(null)
+    setStatus('')
+    setItems(defaultTrayForPatient(next))
+    setSpiceLevel('mild')
+    setPrepNotes(
+      next?.allergies?.length
+        ? `Avoid: ${next.allergies.join(', ')}`
+        : 'Low salt; soft texture',
+    )
+  }
+
   const addItem = (foodId) => {
     if (items.some((i) => i.foodId === foodId)) return
+    const food = getFood(foodId)
+    const hit = food?.allergens?.find((a) => (patient?.allergies || []).includes(a))
+    if (hit) {
+      setStatus(`Blocked: ${food.name} contains allergen ${hit}`)
+      return
+    }
     setItems([...items, { foodId, grams: 100 }])
   }
 
@@ -68,40 +100,25 @@ export default function DietitianPortal() {
 
   const approve = () => {
     if (!rx || !patient) return
-    let id = draftId
-    if (!id) {
-      const plan = saveMealPlanDraft({
-        patientId: patient.id,
-        prescriptionVersionId: rx.id,
-        mealSlot,
-        mealDate: todayStr(),
-        items,
-        spiceLevel,
-        prepNotes,
-        kcalTarget,
-        proteinTarget,
-        texture: rx.texture,
-        author: 'Dietitian Demo',
-      })
-      id = plan.id
-      setDraftId(id)
-    } else {
-      saveMealPlanDraft({
-        id,
-        patientId: patient.id,
-        prescriptionVersionId: rx.id,
-        mealSlot,
-        mealDate: todayStr(),
-        items,
-        spiceLevel,
-        prepNotes,
-        kcalTarget,
-        proteinTarget,
-        texture: rx.texture,
-        author: 'Dietitian Demo',
-      })
-    }
-    const result = approveMealPlan(id)
+    const current = draftId ? mealPlans.find((m) => m.id === draftId) : null
+    // Always create a fresh draft if none, or if previous plan was already approved
+    const reuseId = current && current.status !== 'approved' && !current.superseded ? draftId : null
+    const plan = saveMealPlanDraft({
+      id: reuseId || undefined,
+      patientId: patient.id,
+      prescriptionVersionId: rx.id,
+      mealSlot,
+      mealDate: todayStr(),
+      items,
+      spiceLevel,
+      prepNotes,
+      kcalTarget,
+      proteinTarget,
+      texture: rx.texture,
+      author: 'Dietitian Demo',
+    })
+    setDraftId(plan.id)
+    const result = approveMealPlan(plan.id)
     if (result?.error) {
       setStatus(`Error: ${result.error}`)
       return
@@ -136,11 +153,7 @@ export default function DietitianPortal() {
                   <button
                     type="button"
                     className={p.patientId === patientId ? 'active' : ''}
-                    onClick={() => {
-                      setPatientId(p.patientId)
-                      setDraftId(null)
-                      setStatus('')
-                    }}
+                    onClick={() => selectPatient(p.patientId)}
                   >
                     <strong>{pt?.name || p.patientId}</strong>
                     <span>

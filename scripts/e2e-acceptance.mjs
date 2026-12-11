@@ -64,6 +64,11 @@ check('2 Dietitian approves meal plan', approved?.ticket && !approved.error, app
 const tickets = hospitalStore.getState().kitchenTickets.filter((t) => t.patientId === pid && !t.superseded)
 check('3 Kitchen has approved ticket with items', tickets[0]?.items?.length >= 3)
 
+const notReady = hospitalStore.getDeliverableTicket(pid)
+check('5a Pending not deliverable', !notReady || notReady.id !== tickets[0].id)
+const yesTooSoon = hospitalStore.confirmDeliveryYes(tickets[0].id)
+check('5b YES blocked before prepared/handed', !!yesTooSoon.error)
+
 hospitalStore.updateTicketStatus(tickets[0].id, 'preparing')
 hospitalStore.updateTicketStatus(tickets[0].id, 'prepared')
 hospitalStore.updateTicketStatus(tickets[0].id, 'handed')
@@ -176,9 +181,27 @@ const dA = hospitalStore.saveMealPlanDraft({
   items: [{ foodId: 'curd', grams: 100 }],
 })
 const aA = hospitalStore.approveMealPlan(dA.id)
-hospitalStore.updateTicketStatus(aA.ticket.id, 'handed')
-const blocked = hospitalStore.canConfirmDelivery(aA.ticket.id)
-check('10a Allergy blocks YES', blocked.ok === false && /Allergy/i.test(blocked.reason))
+check('10a Allergy blocks approve (not only YES)', !!aA?.error && /Allergy/i.test(aA.error))
+
+// Re-approve same draft blocked (Meera was NPO from rx3 — restore oral allowed)
+const rxOk = hospitalStore.createPrescription({
+  patientId: pid,
+  dietCategory: 'renal',
+  oralIntakeStatus: 'allowed',
+  feedingRoute: 'oral',
+  routeAuthorization: 'permitted',
+  texture: 'soft',
+})
+const dOnce = hospitalStore.saveMealPlanDraft({
+  patientId: pid,
+  prescriptionVersionId: rxOk.id,
+  mealSlot: 'breakfast',
+  mealDate: hospitalStore.todayStr(),
+  items: [{ foodId: 'porridge', grams: 200 }],
+})
+const once = hospitalStore.approveMealPlan(dOnce.id)
+const twice = hospitalStore.approveMealPlan(dOnce.id)
+check('2b Re-approve same plan blocked', once?.ticket && !!twice?.error)
 
 // NPO patient seed — cannot approve oral tray; YES would also block
 const npoRx = hospitalStore.getActivePrescription('p-npo')

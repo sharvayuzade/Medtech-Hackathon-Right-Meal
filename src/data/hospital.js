@@ -484,15 +484,20 @@ function createHospitalStore() {
     },
 
     saveMealPlanDraft(plan) {
-      const id = plan.id || uid('mp')
+      // Never overwrite an already-approved plan in place — force a new draft id
+      const existing = plan.id ? state.mealPlans.find((m) => m.id === plan.id) : null
+      const id =
+        existing?.status === 'approved' || existing?.status === 'superseded'
+          ? uid('mp')
+          : plan.id || uid('mp')
       const next = {
-        status: 'draft',
-        superseded: false,
         mealDate: plan.mealDate || todayStr(),
         spiceLevel: plan.spiceLevel || 'mild',
         prepNotes: plan.prepNotes || '',
         ...plan,
         id,
+        status: 'draft',
+        superseded: false,
         updatedAt: nowIso(),
       }
       const exists = state.mealPlans.some((m) => m.id === id)
@@ -509,12 +514,27 @@ function createHospitalStore() {
     approveMealPlan(mealPlanId, author = 'Dietitian Demo') {
       const plan = state.mealPlans.find((m) => m.id === mealPlanId)
       if (!plan) return null
+      if (plan.status === 'approved' && !plan.superseded) {
+        return { error: 'Meal plan already approved — revise as a new draft first' }
+      }
       const rx = getActivePrescription(plan.patientId)
       if (!rx || rx.id !== plan.prescriptionVersionId) {
         return { error: 'Prescription version mismatch — refresh Rx' }
       }
       if (rx.oralIntakeStatus === 'npo' && plan.items?.length) {
         return { error: 'Cannot approve oral meal items while patient is NPO' }
+      }
+
+      const patient = state.patients.find((p) => p.id === plan.patientId)
+      const allergens = patient?.allergies || []
+      for (const item of plan.items || []) {
+        const food = getFood(item.foodId)
+        const hit = food?.allergens?.find((a) => allergens.includes(a))
+        if (hit) {
+          return {
+            error: `Cannot approve — allergy conflict: ${hit} in ${food?.name || item.foodId}`,
+          }
+        }
       }
 
       // Supersede other approved plans same slot/date
@@ -535,7 +555,6 @@ function createHospitalStore() {
         return m
       })
 
-      const patient = state.patients.find((p) => p.id === plan.patientId)
       const ticket = {
         id: uid('kt'),
         patientId: plan.patientId,
@@ -616,9 +635,10 @@ function createHospitalStore() {
     },
 
     /**
-     * Get deliverable ticket for patient (latest non-superseded handed/prepared for today).
+     * Get deliverable ticket for patient (latest non-superseded prepared/handed only).
      */
     getDeliverableTicket(patientId, mealSlot) {
+      const ready = (t) => ['prepared', 'handed'].includes(t.prepStatus)
       const date = todayStr()
       return (
         state.kitchenTickets.find(
@@ -627,13 +647,10 @@ function createHospitalStore() {
             !t.superseded &&
             t.mealDate === date &&
             (!mealSlot || t.mealSlot === mealSlot) &&
-            ['prepared', 'handed', 'pending', 'preparing'].includes(t.prepStatus),
+            ready(t),
         ) ||
         state.kitchenTickets.find(
-          (t) =>
-            t.patientId === patientId &&
-            !t.superseded &&
-            ['prepared', 'handed', 'pending', 'preparing'].includes(t.prepStatus),
+          (t) => t.patientId === patientId && !t.superseded && ready(t),
         )
       )
     },
@@ -644,6 +661,9 @@ function createHospitalStore() {
       if (!ticket) return { ok: false, reason: 'Ticket not found' }
       if (ticket.superseded) return { ok: false, reason: 'Ticket superseded — outdated meal' }
       if (ticket.prepStatus === 'delivered') return { ok: false, reason: 'Already delivered (duplicate blocked)' }
+      if (!['prepared', 'handed'].includes(ticket.prepStatus)) {
+        return { ok: false, reason: 'Kitchen has not finished prep (need prepared/handed)' }
+      }
       if (ticket.oralIntakeStatus === 'npo') return { ok: false, reason: 'NPO — oral meal cannot be confirmed' }
 
       const rx = getActivePrescription(ticket.patientId)
@@ -668,6 +688,9 @@ function createHospitalStore() {
       if (!ticket0) return { error: 'Ticket not found' }
       if (ticket0.superseded) return { error: 'Ticket superseded — outdated meal' }
       if (ticket0.prepStatus === 'delivered') return { error: 'Already delivered (duplicate blocked)' }
+      if (!['prepared', 'handed'].includes(ticket0.prepStatus)) {
+        return { error: 'Kitchen has not finished prep (need prepared/handed)' }
+      }
       if (ticket0.oralIntakeStatus === 'npo') return { error: 'NPO — oral meal cannot be confirmed' }
       const rx0 = getActivePrescription(ticket0.patientId)
       if (!rx0) return { error: 'No active prescription' }

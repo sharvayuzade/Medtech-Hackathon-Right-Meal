@@ -141,6 +141,17 @@ Open the app and pick a role (or use the email):
 | Server | `server@rightmeal.demo` | QR verify, YES/NO, intake |
 | Patient | `patient@rightmeal.demo` | Prefs + post-meal feedback |
 
+### Gemini plate leftover scan (Server)
+
+On tray collect, Server can upload a leftover plate photo. With `VITE_GEMINI_API_KEY` set (Google AI Studio · `gemini-2.5-flash`), Nutrix estimates items, grams, and macros eaten/left, then notifies Doctor + Dietitian.
+
+```bash
+cp .env.example .env.local
+# add VITE_GEMINI_API_KEY=... then restart npm run dev
+```
+
+Never commit real API keys. For Vercel, add the same env var in the project settings.
+
 ---
 
 ## Quick demo path (Meera Iyer · CKD)

@@ -1228,7 +1228,7 @@ function createHospitalStore() {
      * Server collects tray after meal — records how much was actually eaten (plate observation).
      * Notifies Doctor + Dietitian.
      */
-    recordTrayIntake(ticketId, plateIntake, serverId = 'Server Demo') {
+    recordTrayIntake(ticketId, plateIntake, serverId = 'Server Demo', visionAnalysis = null) {
       const ticket = state.kitchenTickets.find((t) => t.id === ticketId)
       if (!ticket) return { error: 'Ticket not found' }
       if (ticket.superseded) return { error: 'Ticket superseded' }
@@ -1241,6 +1241,7 @@ function createHospitalStore() {
       const allowed = ['all', 'most', 'half', 'little', 'none']
       if (!allowed.includes(plateIntake)) return { error: 'Pick how much was eaten' }
 
+      const vision = visionAnalysis && typeof visionAnalysis === 'object' ? visionAnalysis : null
       const rec = {
         id: uid('ti'),
         ticketId,
@@ -1254,6 +1255,20 @@ function createHospitalStore() {
         serverId,
         at: nowIso(),
         timeLabel: timeLabel(),
+        visionAnalysis: vision
+          ? {
+              summary: vision.summary || '',
+              plateIntake: vision.plateIntake || plateIntake,
+              eatenPercent: vision.eatenPercent,
+              leftoverPercent: vision.leftoverPercent,
+              totalsEaten: vision.totalsEaten || null,
+              totalsLeft: vision.totalsLeft || null,
+              items: vision.items || [],
+              confidence: vision.confidence,
+              notes: vision.notes || '',
+              model: vision.model || 'gemini',
+            }
+          : null,
       }
 
       state = {
@@ -1261,7 +1276,13 @@ function createHospitalStore() {
         trayIntakes: [rec, ...state.trayIntakes],
         kitchenTickets: state.kitchenTickets.map((t) =>
           t.id === ticketId
-            ? { ...t, plateIntake, plateIntakeAt: rec.at, plateIntakeBy: serverId }
+            ? {
+                ...t,
+                plateIntake,
+                plateIntakeAt: rec.at,
+                plateIntakeBy: serverId,
+                visionAnalysis: rec.visionAnalysis,
+              }
             : t,
         ),
       }
@@ -1274,11 +1295,21 @@ function createHospitalStore() {
         none: 'None (didn’t eat)',
       }
       const portion = labels[plateIntake] || plateIntake
+      const eaten = vision?.totalsEaten
+      const macroBit = eaten
+        ? ` · AI eaten ~${Math.round(eaten.kcal || 0)} kcal / P ${Math.round(eaten.proteinG || 0)}g`
+        : ''
       notify(
         ['doctor', 'dietitian'],
         'tray_intake',
-        `${ticket.patientName} · Bed ${ticket.bed} · ${ticket.mealSlot}: ate ${portion} (Server tray collect)`,
-        { ticketId, patientId: ticket.patientId, trayIntakeId: rec.id, plateIntake },
+        `${ticket.patientName} · Bed ${ticket.bed} · ${ticket.mealSlot}: ate ${portion}${macroBit} (Server tray collect)`,
+        {
+          ticketId,
+          patientId: ticket.patientId,
+          trayIntakeId: rec.id,
+          plateIntake,
+          hasVision: Boolean(vision),
+        },
       )
 
       // Malnutrition / poor intake streak: last 2 logged meals little or none

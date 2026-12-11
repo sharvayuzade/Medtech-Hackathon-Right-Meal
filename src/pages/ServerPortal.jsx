@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
+import PlateVisionResult from '../components/PlateVisionResult'
 import { estimateCookedPortion } from '../data/cookedYields'
 import { DISCREPANCY_REASONS, getFood } from '../data/foodDatabase'
 import { PLATE_INTAKE_OPTS, plateIntakeLabel } from '../data/plateIntake'
+import { analyzePlatePhoto, hasGeminiKey } from '../data/plateVision'
 import { useHospital } from '../hooks/useHospital'
 import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
@@ -33,6 +35,11 @@ export default function ServerPortal({ initialPatientId }) {
   const [noNote, setNoNote] = useState('')
   const [plateIntake, setPlateIntake] = useState('most')
   const [idCheck, setIdCheck] = useState('')
+  const [plateFile, setPlateFile] = useState(null)
+  const [platePreview, setPlatePreview] = useState('')
+  const [visionBusy, setVisionBusy] = useState(false)
+  const [visionAnalysis, setVisionAnalysis] = useState(null)
+  const [visionError, setVisionError] = useState('')
   const { focus, clearFocus } = useNavFocus()
 
   const patient = patients.find((p) => p.id === patientId)
@@ -127,17 +134,64 @@ export default function ServerPortal({ initialPatientId }) {
     setIdCheck('')
   }
 
+  const onPickPlatePhoto = (file) => {
+    setVisionError('')
+    setVisionAnalysis(null)
+    setPlateFile(file || null)
+    if (platePreview) URL.revokeObjectURL(platePreview)
+    setPlatePreview(file ? URL.createObjectURL(file) : '')
+  }
+
+  const onAnalyzePlate = async () => {
+    if (!collectTicket) return
+    if (!plateFile) {
+      setVisionError('Upload a leftover plate photo first.')
+      return
+    }
+    if (!hasGeminiKey()) {
+      setVisionError('Missing VITE_GEMINI_API_KEY in .env.local — restart Vite after adding it.')
+      return
+    }
+    setVisionBusy(true)
+    setVisionError('')
+    const servedItems = (collectTicket.items || []).map((it) => ({
+      foodId: it.foodId,
+      label: it.label,
+      name: it.label || getFood(it.foodId)?.name || it.foodId,
+      grams: it.grams,
+    }))
+    const result = await analyzePlatePhoto(plateFile, servedItems)
+    setVisionBusy(false)
+    if (result.error) {
+      setVisionError(result.error)
+      return
+    }
+    setVisionAnalysis(result.analysis)
+    if (result.analysis?.plateIntake) setPlateIntake(result.analysis.plateIntake)
+    setMsg('Gemini scanned the plate — review macros, then save to notify Doctor + Dietitian.')
+  }
+
   const onCollectIntake = () => {
     if (!collectTicket) return
-    const result = recordTrayIntake(collectTicket.id, plateIntake, 'Server Demo')
+    const result = recordTrayIntake(
+      collectTicket.id,
+      plateIntake,
+      'Server Demo',
+      visionAnalysis,
+    )
     if (result.error) {
       setMsg(`Blocked: ${result.error}`)
       return
     }
+    const eaten = visionAnalysis?.totalsEaten
     setMsg(
-      `Tray collected — ate ${plateIntakeLabel(plateIntake)}. Doctor + Dietitian notified.`,
+      eaten
+        ? `Tray collected — ate ${plateIntakeLabel(plateIntake)} · ~${Math.round(eaten.kcal || 0)} kcal / P ${Math.round(eaten.proteinG || 0)}g. Doctor + Dietitian notified.`
+        : `Tray collected — ate ${plateIntakeLabel(plateIntake)}. Doctor + Dietitian notified.`,
     )
     setPlateIntake('most')
+    setVisionAnalysis(null)
+    onPickPlatePhoto(null)
   }
 
   return (
@@ -334,9 +388,43 @@ export default function ServerPortal({ initialPatientId }) {
                 <div className="panel tray-collect-panel" style={{ marginTop: '1.25rem' }}>
                   <h3>{t('server_collect')}</h3>
                   <p className="muted tiny">
-                    {collectTicket.patientName} · {collectTicket.mealSlot} · delivered — look at
-                    leftovers and log portion eaten. Updates Doctor + Dietitian.
+                    {collectTicket.patientName} · {collectTicket.mealSlot} · delivered — photo the
+                    leftovers for Gemini macros, or pick portion manually. Updates Doctor +
+                    Dietitian.
                   </p>
+
+                  <div className="plate-vision-box">
+                    <p className="eyebrow">AI plate photo · Gemini</p>
+                    <label className="plate-vision-upload">
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        capture="environment"
+                        onChange={(e) => onPickPlatePhoto(e.target.files?.[0] || null)}
+                      />
+                      <span>{plateFile ? plateFile.name : 'Upload / capture leftover plate photo'}</span>
+                    </label>
+                    {platePreview ? (
+                      <img
+                        className="plate-vision-preview"
+                        src={platePreview}
+                        alt="Leftover plate preview"
+                      />
+                    ) : null}
+                    <div className="cta-row" style={{ marginTop: '0.55rem' }}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        disabled={visionBusy || !plateFile}
+                        onClick={onAnalyzePlate}
+                      >
+                        {visionBusy ? 'Analyzing…' : 'Analyze with Gemini'}
+                      </button>
+                    </div>
+                    {visionError ? <p className="form-error">{visionError}</p> : null}
+                    {visionAnalysis ? <PlateVisionResult analysis={visionAnalysis} /> : null}
+                  </div>
+
                   <div className="patient-intake" style={{ marginTop: '0.75rem' }}>
                     {PLATE_INTAKE_OPTS.map((o) => (
                       <button

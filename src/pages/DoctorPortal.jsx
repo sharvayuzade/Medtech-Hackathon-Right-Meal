@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import AppShell from '../components/AppShell'
 import CaseFileQr from '../components/CaseFileQr'
 import NotificationBell from '../components/NotificationBell'
+import PlateVisionResult from '../components/PlateVisionResult'
 import WeightTrendChart from '../components/WeightTrendChart'
 import {
   DIET_CATEGORIES,
@@ -402,6 +403,9 @@ export default function DoctorPortal() {
                       <li key={r.id}>
                         {r.timeLabel}: {r.mealSlot} · ate {plateIntakeLabel(r.plateIntake)} ·{' '}
                         {r.serverId}
+                        {r.visionAnalysis ? (
+                          <PlateVisionResult analysis={r.visionAnalysis} compact />
+                        ) : null}
                       </li>
                     ))
                   )}

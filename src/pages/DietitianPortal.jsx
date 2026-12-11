@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
+import PlateVisionResult from '../components/PlateVisionResult'
 import WeightTrendChart from '../components/WeightTrendChart'
 import { isTubeRoute } from '../data/enteralNutrition'
 import {
@@ -1068,6 +1069,9 @@ export default function DietitianPortal() {
                   patientTrayIntakes.map((r) => (
                     <li key={r.id}>
                       {r.timeLabel}: {r.mealSlot} · ate {plateIntakeLabel(r.plateIntake)}
+                      {r.visionAnalysis ? (
+                        <PlateVisionResult analysis={r.visionAnalysis} />
+                      ) : null}
                     </li>
                   ))
                 )}

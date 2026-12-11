@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
+import FloatingFoods from '../components/FloatingFoods'
 import { ROADMAP_ITEMS } from '../data/roadmap'
 
 const ROLE_COPY = {
@@ -90,30 +91,33 @@ export default function Login() {
       </div>
 
       <section className="login-hero">
-        <div className="login-brand-row">
-          <div className="brand-mark login-brand-mark">
-            <BrandMarkOnly />
+        <FloatingFoods variant="login" />
+        <div className="login-hero-content">
+          <div className="login-brand-row">
+            <div className="brand-mark login-brand-mark">
+              <BrandMarkOnly />
+            </div>
+            <span className="login-brand-text">
+              Right<span>Meal</span>
+            </span>
           </div>
-          <span className="login-brand-text">
-            Right<span>Meal</span>
-          </span>
+          <p className="login-eyebrow">Ward nutrition loop</p>
+          <h1>
+            The right tray
+            <br />
+            <em>every bed</em>
+          </h1>
+          <p className="login-lede">
+            Doctor → Dietitian → Kitchen → Server → Patient. Pick a role and step into the demo.
+          </p>
+          <ul className="login-flow-pills" aria-hidden="true">
+            <li>Prescribe</li>
+            <li>Plan</li>
+            <li>Prep</li>
+            <li>Serve</li>
+            <li>Feedback</li>
+          </ul>
         </div>
-        <p className="login-eyebrow">Ward nutrition loop</p>
-        <h1>
-          The right tray
-          <br />
-          <em>every bed</em>
-        </h1>
-        <p className="login-lede">
-          Doctor → Dietitian → Kitchen → Server → Patient. Pick a role and step into the demo.
-        </p>
-        <ul className="login-flow-pills" aria-hidden="true">
-          <li>Prescribe</li>
-          <li>Plan</li>
-          <li>Prep</li>
-          <li>Serve</li>
-          <li>Feedback</li>
-        </ul>
       </section>
 
       <aside className="login-panel">

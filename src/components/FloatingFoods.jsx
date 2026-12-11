@@ -122,9 +122,9 @@ const FOODS = [
   },
 ]
 
-export default function FloatingFoods() {
+export default function FloatingFoods({ variant = 'dashboard' }) {
   return (
-    <div className="floating-foods" aria-hidden="true">
+    <div className={`floating-foods floating-foods-${variant}`} aria-hidden="true">
       {FOODS.map((food) => (
         <span key={food.id} className={`float-food ${food.className}`}>
           {food.svg}

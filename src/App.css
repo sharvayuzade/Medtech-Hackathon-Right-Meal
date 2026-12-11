@@ -1510,6 +1510,107 @@
   justify-content: center;
   gap: 0.85rem;
   color: var(--mint-100);
+  overflow: hidden;
+}
+
+.login-hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Floating fruits on login hero — brighter on dark clinical teal */
+.login-hero .floating-foods-login {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.login-hero .float-food {
+  opacity: 0.42;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22));
+  width: clamp(52px, 7vw, 88px);
+  height: clamp(52px, 7vw, 88px);
+}
+
+.login-hero .float-food-apple {
+  top: 8%;
+  left: 58%;
+  opacity: 0.48;
+  animation-duration: 10s;
+}
+
+.login-hero .float-food-orange {
+  top: 22%;
+  right: 6%;
+  left: auto;
+  opacity: 0.4;
+  width: clamp(48px, 6.5vw, 78px);
+  height: clamp(48px, 6.5vw, 78px);
+}
+
+.login-hero .float-food-avocado {
+  top: auto;
+  bottom: 18%;
+  left: 8%;
+  opacity: 0.38;
+}
+
+.login-hero .float-food-banana {
+  top: auto;
+  bottom: 10%;
+  right: 12%;
+  left: auto;
+  opacity: 0.4;
+  width: clamp(56px, 7.5vw, 92px);
+  height: clamp(56px, 7.5vw, 92px);
+}
+
+.login-hero .float-food-leaf {
+  top: 42%;
+  left: 62%;
+  display: grid;
+  opacity: 0.32;
+}
+
+.login-hero .float-food-berry {
+  top: 58%;
+  right: 28%;
+  left: auto;
+  display: grid;
+  opacity: 0.36;
+}
+
+.login-hero .float-food-carrot {
+  top: 12%;
+  left: 8%;
+  bottom: auto;
+  display: grid;
+  opacity: 0.34;
+}
+
+.login-hero .float-food-lemon {
+  top: auto;
+  bottom: 28%;
+  right: 4%;
+  left: auto;
+  display: grid;
+  opacity: 0.38;
+}
+
+@media (max-width: 860px) {
+  .login-hero .float-food {
+    opacity: 0.28;
+  }
+
+  .login-hero .float-food-leaf,
+  .login-hero .float-food-berry {
+    display: none;
+  }
 }
 
 .login-brand-row {

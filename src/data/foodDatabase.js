@@ -310,7 +310,6 @@ export const FEEDING_ROUTES = [
   { id: 'ng', label: 'NG tube' },
   { id: 'nj', label: 'NJ tube' },
   { id: 'peg', label: 'PEG' },
-  { id: 'pn', label: 'Parenteral (PN)' },
 ]
 
 export const ROUTE_AUTH = [

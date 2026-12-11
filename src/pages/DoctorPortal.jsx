@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AppShell from '../components/AppShell'
+import CaseFileQr from '../components/CaseFileQr'
 import NotificationBell from '../components/NotificationBell'
 import {
   DIET_CATEGORIES,
@@ -139,6 +140,14 @@ export default function DoctorPortal() {
                   <span className="status-pill">No active Rx</span>
                 )}
               </div>
+
+              <CaseFileQr
+                patientId={patient.id}
+                patientName={patient.name}
+                hospitalId={patient.hospitalId}
+                ward={patient.ward}
+                bed={patient.bed}
+              />
 
               <form className="rx-form" onSubmit={submit}>
                 <div className="field-row">

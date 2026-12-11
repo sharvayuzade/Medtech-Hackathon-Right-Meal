@@ -47,7 +47,7 @@ export default function Login() {
             <li>Doctor — create renal Rx (oral allowed)</li>
             <li>Dietitian — approve lunch plan</li>
             <li>Kitchen — preparing → prepared → handed</li>
-            <li>Server — open p-meera, tick tray, YES</li>
+              <li>Server — scan bed/case-file QR (or open p-meera), tick tray, YES</li>
             <li>Patient — feedback → Dietitian inbox</li>
           </ol>
         </div>

@@ -3,7 +3,7 @@ import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
 import { DISCREPANCY_REASONS, getFood } from '../data/foodDatabase'
 import { useHospital } from '../hooks/useHospital'
-import { makeQrDataUrl, parseVerifyHash, patientVerifyUrl } from '../utils/qr'
+import { parseVerifyHash } from '../utils/qr'
 
 export default function ServerPortal({ initialPatientId }) {
   const {
@@ -16,12 +16,11 @@ export default function ServerPortal({ initialPatientId }) {
     getActivePrescription,
   } = useHospital()
 
-  const [patientId, setPatientId] = useState(initialPatientId || 'p-meera')
-  const [manual, setManual] = useState(initialPatientId || 'p-meera')
+  const [patientId, setPatientId] = useState(initialPatientId || '')
+  const [manual, setManual] = useState(initialPatientId || '')
   const [checked, setChecked] = useState({})
   const [msg, setMsg] = useState('')
   const [reason, setReason] = useState('wrong_item')
-  const [qr, setQr] = useState('')
 
   const patient = patients.find((p) => p.id === patientId)
   const ticket = patientId ? getDeliverableTicket(patientId) : null
@@ -29,16 +28,15 @@ export default function ServerPortal({ initialPatientId }) {
   const gate = ticket ? canConfirmDelivery(ticket.id) : { ok: false, reason: 'No ticket' }
 
   useEffect(() => {
-    if (!patientId) return
-    makeQrDataUrl(patientVerifyUrl(patientId)).then(setQr)
-  }, [patientId])
-
-  useEffect(() => {
-    if (initialPatientId) setPatientId(initialPatientId)
+    if (initialPatientId) {
+      setPatientId(initialPatientId)
+      setManual(initialPatientId)
+    }
   }, [initialPatientId])
 
   const openPatient = (id) => {
     setPatientId(id)
+    setManual(id)
     setChecked({})
     setMsg('')
   }
@@ -67,21 +65,26 @@ export default function ServerPortal({ initialPatientId }) {
   }
 
   return (
-    <AppShell subtitle="Server · QR delivery verify" actions={<NotificationBell />}>
+    <AppShell subtitle="Server · Scan bedside QR" actions={<NotificationBell />}>
       <section className="page-head">
         <div>
-          <p className="eyebrow">Case-file QR · latest prescription</p>
+          <p className="eyebrow">Scan case-file / bed QR</p>
           <h1>Verify then confirm</h1>
           <p className="lede">
-            Scan identifies the patient. Compare tray to approved items. YES = delivery confirmed
-            (not consumption). Production should also check wristband.
+            QR lives on the <strong>patient bed or case file</strong>. Scan it (or demo-open by ID)
+            to load the tray. Compare items, then YES = delivery confirmed — not consumption.
+            Production should also check wristband.
           </p>
         </div>
       </section>
 
       <div className="dash-grid server-grid">
         <div className="panel">
-          <h3>Open patient</h3>
+          <h3>Scan / open patient</h3>
+          <p className="muted tiny">
+            Demo: paste patient ID (e.g. <code>p-meera</code>) or tap a bed below. Live: scan the
+            bedside QR — Doctor prints that QR on the case file.
+          </p>
           <form
             className="manual-open"
             onSubmit={(e) => {
@@ -89,21 +92,31 @@ export default function ServerPortal({ initialPatientId }) {
               const fromHash = parseVerifyHash(manual) || parseVerifyHash(`#${manual}`)
               const id = fromHash || manual.trim()
               if (patients.some((p) => p.id === id)) openPatient(id)
-              else setMsg('Patient not found')
+              else setMsg('Patient not found — check case-file QR / ID')
             }}
           >
-            <label>Patient ID or verify URL</label>
+            <label>Scanned QR payload or patient ID</label>
             <div className="login-email-row">
-              <input value={manual} onChange={(e) => setManual(e.target.value)} />
+              <input
+                value={manual}
+                onChange={(e) => setManual(e.target.value)}
+                placeholder="p-meera or #/verify/p-meera"
+              />
               <button type="submit" className="btn btn-primary btn-sm">
                 Open
               </button>
             </div>
           </form>
+
+          <h3 className="panel-subhead">Beds on this round</h3>
           <ul className="trolley-list">
             {patients.map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => openPatient(p.id)}>
+                <button
+                  type="button"
+                  className={p.id === patientId ? 'active' : ''}
+                  onClick={() => openPatient(p.id)}
+                >
                   <strong>
                     {p.name} · Bed {p.bed}
                   </strong>
@@ -114,17 +127,16 @@ export default function ServerPortal({ initialPatientId }) {
               </li>
             ))}
           </ul>
-          {qr ? (
-            <div className="qr-block" style={{ marginTop: '1rem' }}>
-              <img src={qr} alt="Case file QR" />
-              <span>Demo case-file QR for {patientId}</span>
-            </div>
-          ) : null}
         </div>
 
         <div className="panel main-panel">
           {!patient ? (
-            <p className="muted">Select a patient</p>
+            <div className="scan-empty">
+              <h2>Waiting for scan</h2>
+              <p className="muted">
+                Scan the QR on the patient&apos;s bed or case file to open their meal checklist.
+              </p>
+            </div>
           ) : (
             <>
               <h2>{patient.name}</h2>
@@ -140,7 +152,10 @@ export default function ServerPortal({ initialPatientId }) {
               )}
 
               {!ticket ? (
-                <p className="muted">No deliverable kitchen ticket (approve + prep first).</p>
+                <p className="muted">
+                  No deliverable kitchen ticket yet (Dietitian must approve; Kitchen must mark
+                  prepared / handed).
+                </p>
               ) : (
                 <>
                   <h3>
@@ -214,7 +229,11 @@ export default function ServerPortal({ initialPatientId }) {
                   .filter((t) => !t.superseded && ['prepared', 'handed'].includes(t.prepStatus))
                   .map((t) => (
                     <li key={t.id}>
-                      <button type="button" className="linkish" onClick={() => openPatient(t.patientId)}>
+                      <button
+                        type="button"
+                        className="linkish"
+                        onClick={() => openPatient(t.patientId)}
+                      >
                         {t.patientName} · {t.mealSlot} · {t.prepStatus}
                       </button>
                     </li>

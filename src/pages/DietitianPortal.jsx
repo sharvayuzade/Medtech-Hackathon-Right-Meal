@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
-import { FOOD_DB, MEAL_SLOTS, calcNutrients, getFood } from '../data/foodDatabase'
+import { FOOD_DB, MEAL_SLOTS, NUTRIENT_SOURCES, calcNutrients, getFood } from '../data/foodDatabase'
 import { useHospital } from '../hooks/useHospital'
 
 const BASE_TRAY = [
@@ -331,7 +331,23 @@ export default function DietitianPortal() {
                       </strong>
                     </div>
                   </div>
-                  <p className="muted tiny">Estimates only — dietitian approves.</p>
+                  <aside className="nutrient-refs">
+                    <p>
+                      <strong>Estimates only</strong> — static per-100g values in-app (not a live
+                      database pull). Dietitian must approve.
+                    </p>
+                    <p className="muted tiny">Reference sources:</p>
+                    <ul>
+                      {NUTRIENT_SOURCES.map((s) => (
+                        <li key={s.id}>
+                          <a href={s.url} target="_blank" rel="noreferrer">
+                            {s.label}
+                          </a>
+                          <span className="muted tiny"> — {s.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </aside>
 
                   <div className="cta-row">
                     <button type="button" className="btn btn-ghost" onClick={saveDraft}>

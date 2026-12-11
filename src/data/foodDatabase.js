@@ -1,4 +1,33 @@
-/** Hospital food catalogue — MVP estimates per 100g. Calc only kcal/protein/carbs/fat. */
+/**
+ * Hospital food catalogue — static per-100g estimates for hackathon demo.
+ * Calc UI shows only kcal / protein / carbs / fat.
+ *
+ * Primary references (rounded / simplified for cooked hospital trays; not a live API):
+ * - ICMR–NIN Indian Food Composition Tables (IFCT) 2017
+ *   Longvah T, Ananthan R, Bhaskarachary K, Venkaiah K.
+ *   National Institute of Nutrition, ICMR, Hyderabad.
+ *   https://www.nin.res.in/ebooks/IFCT2017_16122024.pdf
+ * - USDA FoodData Central (generic cooked items: egg, chicken, tofu, oil, etc.)
+ *   https://fdc.nal.usda.gov/
+ *
+ * Dietitian must approve all plans. Not for clinical dosing without verification.
+ */
+
+export const NUTRIENT_SOURCES = [
+  {
+    id: 'ifct2017',
+    label: 'ICMR–NIN Indian Food Composition Tables (IFCT) 2017',
+    detail:
+      'Longvah T, Ananthan R, Bhaskarachary K, Venkaiah K. National Institute of Nutrition, ICMR, Hyderabad.',
+    url: 'https://www.nin.res.in/ebooks/IFCT2017_16122024.pdf',
+  },
+  {
+    id: 'usda',
+    label: 'USDA FoodData Central',
+    detail: 'Generic cooked / prepared item references for egg, chicken, tofu, oils, etc.',
+    url: 'https://fdc.nal.usda.gov/',
+  },
+]
 
 export const FOOD_DB = [
   { id: 'egg', name: 'Egg (boiled)', group: 'protein', veg: false, kcal: 147, protein: 13.3, carbs: 1, fat: 10, allergens: ['egg'] },

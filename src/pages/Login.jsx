@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
-import { LanguageToggle, useI18n } from '../i18n/I18nContext'
 
 const ROLE_COPY = {
   doctor: { title: 'Clinical prescription', desc: 'Diet category + oral intake + route' },
@@ -14,7 +13,6 @@ const ROLE_COPY = {
 
 export default function Login() {
   const { loginWithRole, loginWithEmail } = useAuth()
-  const { t } = useI18n()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
 
@@ -25,10 +23,6 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-lang">
-        <LanguageToggle />
-      </div>
-
       <section className="login-hero">
         <div className="login-brand-row">
           <div className="brand-mark">
@@ -60,7 +54,7 @@ export default function Login() {
       </section>
 
       <aside className="login-panel">
-        <h2>{t('login_sign_in') || 'Sign in by role'}</h2>
+        <h2>Sign in by role</h2>
         <p className="muted">One-click demo accounts</p>
         <div className="role-grid">
           {Object.values(ROLES).map((role) => {

@@ -1,10 +1,8 @@
 import DietSheetView from '../components/DietSheetView'
 import { BrandMarkOnly } from '../components/AppShell'
-import { LanguageToggle, useI18n } from '../i18n/I18nContext'
 import { useHospital } from '../hooks/useHospital'
 
 export default function PublicDietSheet({ sheetId }) {
-  const { t } = useI18n()
   const { orders } = useHospital()
   const live = orders.find((o) => o.dietSheetId === sheetId)
 
@@ -19,11 +17,10 @@ export default function PublicDietSheet({ sheetId }) {
             <div className="brand-name">
               Right<span>Meal</span>
             </div>
-            <div className="brand-sub">{t('sheet_public_sub')}</div>
+            <div className="brand-sub">Case-file meal sheet</div>
           </div>
         </div>
         <div className="topbar-right">
-          <LanguageToggle compact />
           <button
             type="button"
             className="btn btn-ghost btn-sm"
@@ -31,7 +28,7 @@ export default function PublicDietSheet({ sheetId }) {
               window.location.hash = ''
             }}
           >
-            {t('back')}
+            Back
           </button>
         </div>
       </header>
@@ -40,12 +37,12 @@ export default function PublicDietSheet({ sheetId }) {
           <div className="panel">
             <DietSheetView order={live} />
             <p className="muted" style={{ marginTop: '1rem' }}>
-              {t('sheet_public_hint')}
+              Prototype case-file view for meal verification.
             </p>
           </div>
         ) : (
           <div className="panel">
-            <h2>{t('server_not_found')}</h2>
+            <h2>Sheet not found</h2>
             <p className="muted">ID: {sheetId}</p>
           </div>
         )}

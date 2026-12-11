@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
-import { DEMO_DISCLAIMER, ROADMAP_ITEMS } from '../data/roadmap'
+import { ROADMAP_ITEMS } from '../data/roadmap'
 
 const ROLE_COPY = {
   doctor: { title: 'Clinical prescription', desc: 'Diet category + oral intake + route' },
@@ -42,7 +42,6 @@ export default function Login() {
 
       <aside className="login-panel">
         <h2>Sign in by role</h2>
-        <p className="demo-disclaimer">{DEMO_DISCLAIMER}</p>
         <p className="muted">One-click demo accounts</p>
         <div className="role-grid">
           {Object.values(ROLES).map((role) => {

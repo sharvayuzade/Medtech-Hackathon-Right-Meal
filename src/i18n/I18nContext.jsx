@@ -63,13 +63,19 @@ export function LanguageToggle({ compact = false }) {
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('pointerdown', onPointer)
+    // capture:false so item handlers run first; listen on pointerdown outside only
+    document.addEventListener('mousedown', onPointer)
     document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('mousedown', onPointer)
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
+
+  const pickLang = (id) => {
+    setLang(id)
+    setOpen(false)
+  }
 
   return (
     <div
@@ -111,9 +117,15 @@ export function LanguageToggle({ compact = false }) {
                 role="menuitemradio"
                 aria-checked={active}
                 className={`lang-switcher-item${active ? ' is-active' : ''}`}
-                onClick={() => {
-                  setLang(l.id)
-                  setOpen(false)
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  pickLang(l.id)
+                }}
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  pickLang(l.id)
                 }}
               >
                 <span className="lang-switcher-item-code">{l.label}</span>

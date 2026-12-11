@@ -142,10 +142,14 @@
   }
 }
 
-.app-shell > .topbar,
 .app-shell > .main {
   position: relative;
   z-index: 1;
+}
+
+.app-shell > .topbar {
+  position: sticky;
+  z-index: 50;
 }
 
 .topbar {
@@ -2356,6 +2360,7 @@
 /* ——— Language dropdown (shows current only) ——— */
 .lang-switcher {
   position: relative;
+  z-index: 60;
 }
 
 .lang-switcher-trigger {
@@ -2391,7 +2396,7 @@
   position: absolute;
   top: calc(100% + 0.4rem);
   right: 0;
-  z-index: 45;
+  z-index: 70;
   min-width: 168px;
   padding: 0.4rem;
   border-radius: 12px;
@@ -2399,6 +2404,7 @@
   background: var(--surface-1, #fff);
   box-shadow: 0 14px 32px rgba(4, 56, 51, 0.14);
   animation: role-switch-in 0.16s ease both;
+  pointer-events: auto;
 }
 
 .lang-switcher-hint {
@@ -2424,6 +2430,9 @@
   cursor: pointer;
   text-align: left;
   color: var(--ink);
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .lang-switcher-item:hover {

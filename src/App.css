@@ -3,7 +3,6 @@
   display: flex;
   flex-direction: column;
   max-width: 100%;
-  overflow-x: clip;
 }
 
 .topbar {
@@ -1147,11 +1146,10 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 100dvh;
-  max-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
   gap: 0;
-  overflow: hidden;
+  overflow: visible;
   background:
     radial-gradient(700px 400px at 12% 18%, rgba(42, 157, 143, 0.18), transparent 60%),
     radial-gradient(520px 320px at 88% 78%, rgba(244, 201, 95, 0.18), transparent 55%),
@@ -1172,6 +1170,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 0.9rem;
+  overflow: visible;
 }
 
 .login-brand-row {
@@ -1230,14 +1229,13 @@
 
 .login-panel {
   min-width: 0;
-  min-height: 0;
-  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.5rem, 3.5vw, 2.5rem) 2.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
+  justify-content: flex-start;
   background: rgba(255, 255, 255, 0.78);
   border-left: 1px solid var(--line);
-  overflow-y: auto;
+  overflow: visible;
 }
 
 .login-panel h2 {
@@ -1325,11 +1323,11 @@
 @media (max-width: 860px) {
   .login-page {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
-    min-height: 100dvh;
+    min-height: auto;
   }
 
   .login-hero {
-    padding: 1.75rem 1.1rem;
+    padding: 1.75rem 1.1rem 2rem;
     gap: 0.7rem;
   }
 
@@ -1346,7 +1344,7 @@
   }
 
   .login-panel {
-    padding: 1.5rem 1rem;
+    padding: 1.5rem 1rem 2.5rem;
   }
 
   .role-card {
@@ -1357,8 +1355,6 @@
 @media (max-width: 640px) {
   .login-page {
     grid-template-columns: 1fr;
-    max-height: none;
-    overflow: auto;
   }
 
   .login-hero {
@@ -1368,9 +1364,7 @@
   .login-panel {
     border-left: none;
     border-top: 1px solid var(--line);
-    padding: 1.25rem 1.15rem 2rem;
-    justify-content: flex-start;
-    overflow: visible;
+    padding: 1.25rem 1.15rem 2.5rem;
   }
 }
 

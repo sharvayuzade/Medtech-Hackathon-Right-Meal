@@ -1600,13 +1600,12 @@
   background:
     linear-gradient(
       180deg,
-      rgba(246, 240, 230, 0.55) 0%,
-      rgba(246, 240, 230, 0.42) 38%,
-      rgba(246, 240, 230, 0.58) 72%,
-      rgba(229, 243, 239, 0.72) 100%
+      rgba(246, 240, 230, 0.42) 0%,
+      rgba(246, 240, 230, 0.28) 36%,
+      rgba(246, 240, 230, 0.45) 70%,
+      rgba(229, 243, 239, 0.62) 100%
     ),
-    radial-gradient(ellipse at 50% 28%, rgba(255, 252, 247, 0.5), transparent 58%);
-  backdrop-filter: blur(0.5px);
+    radial-gradient(ellipse at 50% 30%, rgba(255, 252, 247, 0.38), transparent 60%);
 }
 
 .login-blob {

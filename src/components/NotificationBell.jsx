@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { useHospital } from '../hooks/useHospital'
+import { useNavFocus } from '../NavFocusContext'
 
 const TYPE_LABEL = {
   delivered: 'Meal delivered',
-  discrepancy: 'Delivery discrepancy',
+  discrepancy: 'Incomplete tray — fulfill',
+  fulfillment: 'Kitchen re-prep',
   new_rx: 'New prescription',
   meal_approved: 'Meal approved',
   substitution: 'Kitchen shortage',
   feedback: 'Patient feedback',
+  tray_intake: 'Tray intake (ate)',
+  malnutrition_alert: 'Malnutrition risk',
   prefs: 'Patient preferences',
+  dish_choice: 'Patient dish choice',
+  discharge: 'Home diet / discharge',
   ticket_invalidated: 'Ticket invalidated',
 }
 
@@ -35,6 +41,7 @@ function BellIcon() {
 export default function NotificationBell() {
   const { user } = useAuth()
   const { notifications, markNotificationRead } = useHospital()
+  const { navigateFromNotification } = useNavFocus()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
 
@@ -66,7 +73,7 @@ export default function NotificationBell() {
         <div className="notif-panel">
           <div className="notif-panel-head">
             <strong>Notifications</strong>
-            <span className="muted tiny">Simulated · who got the meal</span>
+            <span className="muted tiny">Tap to open · simulated</span>
           </div>
           {mine.length === 0 ? (
             <p className="muted" style={{ padding: '0.5rem 0' }}>
@@ -79,8 +86,11 @@ export default function NotificationBell() {
                 <li key={n.id} className={n.read ? 'read' : ''}>
                   <button
                     type="button"
+                    className="notif-go"
                     onClick={() => {
                       markNotificationRead(n.id)
+                      navigateFromNotification(n)
+                      setOpen(false)
                     }}
                   >
                     <strong>{TYPE_LABEL[n.type] || n.type}</strong>
@@ -88,6 +98,7 @@ export default function NotificationBell() {
                     <em>
                       {n.timeLabel}
                       {n.simulated ? ' · demo' : ''}
+                      {n.meta?.patientId ? ' · open →' : ''}
                     </em>
                   </button>
                 </li>

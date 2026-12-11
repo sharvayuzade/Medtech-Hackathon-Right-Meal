@@ -1,4 +1,10 @@
-import { getFood } from './foodDatabase'
+import { buildDischargePlan } from './dischargeGuidance'
+import {
+  getBlenderised,
+  getEnteralFormula,
+  isTubeRoute,
+} from './enteralNutrition'
+import { foodsForTexture, getFood, isLiquidTexture } from './foodDatabase'
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`
@@ -16,7 +22,21 @@ function timeLabel() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
-const seedPatients = [
+const ACCESS_TOKENS = {
+  'p-meera': '247f9cdd5654127f',
+  'p-npo': 'aa736c167f331492',
+  'p-ananya': 'c1136f1e059d1ccb',
+  'p-rahul': '4edc7f29a6b36cfc',
+  'p-fatima': 'da0608e51d7dc563',
+  'p-arjun': '8c5551ec03112c4a',
+  'p-sita': '802fd4738be79dad',
+  'p-vikram': 'd11f31c0c2babca1',
+  'p-leela': 'f6b31171d70de4b0',
+  'p-omar': '5dd995648b4f61bc',
+  'p-neha': 'a084ae5dfbaa985f',
+}
+
+const seedPatientsRaw = [
   {
     id: 'p-meera',
     hospitalId: 'RM-3311',
@@ -187,7 +207,31 @@ const seedPatients = [
     labs: { glucose: '142' },
     notes: 'Puree / soft texture for dysphagia risk',
   },
+  {
+    id: 'p-neha',
+    hospitalId: 'RM-5502',
+    name: 'Neha Patil',
+    age: 52,
+    sex: 'F',
+    ward: 'Ward 3A',
+    bed: '07',
+    heightCm: 156,
+    weightKg: 64,
+    diagnosis: 'NSTEMI — post cath',
+    comorbidities: ['Hypertension', 'Dyslipidemia'],
+    allergies: [],
+    admissionStatus: 'discharged',
+    labs: { troponin: 'falling' },
+    notes: 'Demo discharged patient — home cardiac diet',
+    dischargedAt: '2026-03-10T10:00:00.000Z',
+  },
 ]
+
+const seedPatients = seedPatientsRaw.map((p) => ({
+  ...p,
+  accessToken: ACCESS_TOKENS[p.id] || uid('tok').replace(/^tok-/, ''),
+  wristbandId: `WB-${String(p.hospitalId || '').replace(/\D/g, '') || '0000'}`,
+}))
 
 function createHospitalStore() {
   const seedRxNpo = {
@@ -221,6 +265,9 @@ function createHospitalStore() {
       texture: 'regular',
       restrictions: ['low_sugar'],
       clinicalNotes: 'Carb-controlled diabetic diet',
+      clinicalFlags: 'Phase 2 mock: no lab auto-sync yet — keep carbs per meal cap.',
+      carbCapGMeal: '45',
+      fluidLimitMlDay: '',
       npoScope: '',
       author: 'Doctor Seed',
       effectiveAt: nowIso(),
@@ -282,7 +329,60 @@ function createHospitalStore() {
       superseded: false,
       supersededAt: null,
     },
+    {
+      id: 'rx-neha-seed',
+      version: 1,
+      patientId: 'p-neha',
+      dietCategory: 'cardiac',
+      oralIntakeStatus: 'allowed',
+      feedingRoute: 'oral',
+      routeAuthorization: 'permitted',
+      texture: 'soft',
+      restrictions: ['low_sodium', 'low_fat'],
+      clinicalNotes: 'Post-ACS: low salt, low fat, soft diet for 2 weeks at home',
+      npoScope: '',
+      author: 'Dr. Shah',
+      effectiveAt: nowIso(),
+      reviewAt: '',
+      superseded: false,
+      supersededAt: null,
+    },
+    {
+      id: 'rx-meera-seed',
+      version: 1,
+      patientId: 'p-meera',
+      dietCategory: 'renal',
+      oralIntakeStatus: 'allowed',
+      feedingRoute: 'oral',
+      routeAuthorization: 'permitted',
+      texture: 'soft',
+      restrictions: ['low_sodium', 'low_potassium'],
+      clinicalNotes: 'CKD Stage 3 — renal oral diet, soft texture',
+      clinicalFlags:
+        'Phase 2 mock: watch serum K+ (4.6). Avoid high-K fruits/GLV excess. No warfarin on chart.',
+      fluidLimitMlDay: '1500',
+      carbCapGMeal: '',
+      npoScope: '',
+      author: 'Doctor Seed',
+      effectiveAt: nowIso(),
+      reviewAt: '',
+      superseded: false,
+      supersededAt: null,
+    },
   ]
+
+  const seedDischargeNeha = {
+    id: 'dcp-neha',
+    ...buildDischargePlan({
+      patient: seedPatients.find((p) => p.id === 'p-neha'),
+      rx: seedRxExtras.find((r) => r.id === 'rx-neha-seed'),
+      mealPlans: [],
+      dietitianHomeNotes:
+        'At home: low-salt soft meals for 2 weeks. Use the lunch/dinner pattern below. No outside fried food; walk as cardiology advised.',
+      author: 'Dietitian Rao',
+    }),
+    status: 'active',
+  }
 
   let state = {
     patients: seedPatients,
@@ -328,6 +428,9 @@ function createHospitalStore() {
       },
     },
     feedback: [],
+    trayIntakes: [],
+    dishChoiceRequests: [],
+    dischargePlans: [seedDischargeNeha],
     doctorNotes: {},
     shortageRequests: [],
     notifications: [],
@@ -375,6 +478,7 @@ function createHospitalStore() {
     getActiveMealPlan,
 
     addPatient(patient) {
+      const hospitalId = patient.hospitalId || `RM-${Math.floor(1000 + Math.random() * 9000)}`
       const next = {
         age: 50,
         sex: 'M',
@@ -384,11 +488,23 @@ function createHospitalStore() {
         labs: {},
         ...patient,
         id: patient.id || uid('p'),
-        hospitalId: patient.hospitalId || `RM-${Math.floor(1000 + Math.random() * 9000)}`,
+        hospitalId,
+        accessToken: patient.accessToken || uid('tok').replace(/^tok-/, ''),
+        wristbandId: patient.wristbandId || `WB-${String(hospitalId).replace(/\D/g, '')}`,
       }
       state = { ...state, patients: [next, ...state.patients] }
       emit()
       return next
+    },
+
+    /** Resolve bedside QR token → patient (never trust guessable p-* IDs alone). */
+    resolveAccessToken(tokenOrId) {
+      const raw = String(tokenOrId || '').trim()
+      if (!raw) return null
+      const byToken = state.patients.find((p) => p.accessToken === raw)
+      if (byToken) return byToken
+      // Legacy demo: allow staff-only open by internal id after login
+      return state.patients.find((p) => p.id === raw) || null
     },
 
     /** Create new prescription version; supersede previous; invalidate incompatible tickets */
@@ -413,6 +529,9 @@ function createHospitalStore() {
         texture: payload.texture || 'regular',
         restrictions: payload.restrictions || [],
         clinicalNotes: payload.clinicalNotes || '',
+        clinicalFlags: payload.clinicalFlags || '',
+        fluidLimitMlDay: payload.fluidLimitMlDay || '',
+        carbCapGMeal: payload.carbCapGMeal || '',
         npoScope: payload.npoScope || '',
         author: payload.author || 'Doctor Demo',
         effectiveAt: nowIso(),
@@ -535,18 +654,49 @@ function createHospitalStore() {
       if (!rx || rx.id !== plan.prescriptionVersionId) {
         return { error: 'Prescription version mismatch — refresh Rx' }
       }
-      if (rx.oralIntakeStatus === 'npo' && plan.items?.length) {
-        return { error: 'Cannot approve oral meal items while patient is NPO' }
+      const isEnteral = !!plan.enteral || isTubeRoute(rx.feedingRoute)
+      if (rx.oralIntakeStatus === 'npo' && !isEnteral && plan.items?.length) {
+        return { error: 'Cannot approve oral meal items while patient is NPO — use NG/NJ enteral plan' }
+      }
+      if (rx.oralIntakeStatus === 'npo' && !isTubeRoute(rx.feedingRoute) && !plan.enteral) {
+        return { error: 'NPO without tube route — set NG/NJ/PEG on Rx or use Phase 2 PN stub' }
       }
 
       const patient = state.patients.find((p) => p.id === plan.patientId)
       const allergens = patient?.allergies || []
-      for (const item of plan.items || []) {
-        const food = getFood(item.foodId)
-        const hit = food?.allergens?.find((a) => allergens.includes(a))
-        if (hit) {
-          return {
-            error: `Cannot approve — allergy conflict: ${hit} in ${food?.name || item.foodId}`,
+
+      if (plan.enteral) {
+        const formula = getEnteralFormula(plan.enteral.formulaId)
+        const btf = getBlenderised(plan.enteral.blenderisedId)
+        if (!formula && !btf) {
+          return { error: 'Select a commercial enteral formula (or NG blenderised recipe)' }
+        }
+        if (rx.feedingRoute === 'nj' && btf) {
+          return { error: 'Blenderised feeds are not recommended for NJ — use sterile commercial formula' }
+        }
+        if (!plan.enteral.volumeMl || plan.enteral.volumeMl < 50) {
+          return { error: 'Enter feed volume (mL) for the tube feed plan' }
+        }
+      } else {
+        const allowedIds = new Set(foodsForTexture(rx.texture || 'regular').map((f) => f.id))
+        for (const item of plan.items || []) {
+          const isCustom = item.custom || String(item.foodId || '').startsWith('custom-')
+          const food = getFood(item.foodId)
+          if (!isCustom && !allowedIds.has(item.foodId)) {
+            return {
+              error: isLiquidTexture(rx.texture)
+                ? `Cannot approve — “${food?.name || item.foodId}” is not a liquid item (Rx texture: ${rx.texture})`
+                : `Cannot approve — “${food?.name || item.foodId}” not allowed for texture ${rx.texture}`,
+            }
+          }
+          if (isCustom && !(item.label || '').trim()) {
+            return { error: 'Custom tray item needs a written name' }
+          }
+          const hit = food?.allergens?.find((a) => allergens.includes(a))
+          if (hit) {
+            return {
+              error: `Cannot approve — allergy conflict: ${hit} in ${food?.name || item.foodId}`,
+            }
           }
         }
       }
@@ -569,6 +719,11 @@ function createHospitalStore() {
         return m
       })
 
+      const ent = plan.enteral
+      const formulaLabel =
+        getEnteralFormula(ent?.formulaId)?.name ||
+        getBlenderised(ent?.blenderisedId)?.name ||
+        ''
       const ticket = {
         id: uid('kt'),
         patientId: plan.patientId,
@@ -580,10 +735,23 @@ function createHospitalStore() {
         mealSlot: plan.mealSlot,
         dietCategory: rx.dietCategory,
         oralIntakeStatus: rx.oralIntakeStatus,
+        feedingRoute: rx.feedingRoute,
         texture: rx.texture || plan.texture || 'regular',
-        items: plan.items || [],
+        feedType: ent ? 'enteral' : 'oral',
+        enteral: ent || null,
+        items: ent
+          ? [
+              {
+                foodId: ent.formulaId || ent.blenderisedId,
+                grams: ent.volumeMl,
+                label: formulaLabel,
+              },
+            ]
+          : plan.items || [],
         spiceLevel: plan.spiceLevel,
-        prepNotes: plan.prepNotes,
+        prepNotes: ent
+          ? `ENTERAL ${String(rx.feedingRoute || '').toUpperCase()}: ${formulaLabel} · ${ent.volumeMl} mL · ${ent.schedule || 'continuous'}${ent.rateMlHr ? ` @ ${ent.rateMlHr} mL/h` : ''}${ent.modules?.length ? ` · modules: ${ent.modules.join(', ')}` : ''} · ${plan.prepNotes || 'Flush per protocol; do not mix meds with feed'}`
+          : plan.prepNotes,
         allergies: patient?.allergies || [],
         prescriptionVersionId: rx.id,
         mealPlanVersionId: mealPlanId,
@@ -768,13 +936,18 @@ function createHospitalStore() {
       if (!['prepared', 'handed'].includes(ticket.prepStatus)) {
         return { ok: false, reason: 'Kitchen has not finished prep (need prepared/handed)' }
       }
-      if (ticket.oralIntakeStatus === 'npo') return { ok: false, reason: 'NPO — oral meal cannot be confirmed' }
-
       const rx = getActivePrescription(ticket.patientId)
       if (!rx) return { ok: false, reason: 'No active prescription' }
       if (rx.id !== ticket.prescriptionVersionId) {
         return { ok: false, reason: 'Prescription changed — ticket outdated' }
       }
+
+      // Enteral hang / start confirmation (NPO oral still blocked)
+      if (ticket.feedType === 'enteral') {
+        return { ok: true }
+      }
+
+      if (ticket.oralIntakeStatus === 'npo') return { ok: false, reason: 'NPO — oral meal cannot be confirmed' }
       if (rx.oralIntakeStatus === 'npo') return { ok: false, reason: 'Active NPO order' }
 
       const patient = state.patients.find((p) => p.id === ticket.patientId)
@@ -839,10 +1012,40 @@ function createHospitalStore() {
       return { attempt }
     },
 
-    confirmDeliveryNo(ticketId, discrepancyReason, serverId = 'Server Demo') {
+    /**
+     * Server: tray incomplete / wrong — NOT delivered.
+     * Kitchen gets a fulfill alert and must re-prep missing items.
+     * payload: string reason OR { reason, missingFoodIds?, note? }
+     */
+    confirmDeliveryNo(ticketId, reasonOrPayload = '', serverId = 'Server Demo') {
       const ticket = state.kitchenTickets.find((t) => t.id === ticketId)
       if (!ticket) return { error: 'Ticket not found' }
       if (ticket.prepStatus === 'delivered') return { error: 'Already delivered' }
+      if (ticket.superseded) return { error: 'Ticket superseded' }
+
+      const payload =
+        typeof reasonOrPayload === 'string'
+          ? { reason: reasonOrPayload, missingFoodIds: [], note: '' }
+          : {
+              reason: reasonOrPayload?.reason || 'Not all food delivered',
+              missingFoodIds: reasonOrPayload?.missingFoodIds || [],
+              note: reasonOrPayload?.note || '',
+            }
+
+      const missingLabels = (payload.missingFoodIds || [])
+        .map((fid) => {
+          const row = (ticket.items || []).find((i) => i.foodId === fid)
+          return row?.label || getFood(fid)?.name || fid
+        })
+        .filter(Boolean)
+
+      const reasonText = [
+        payload.reason,
+        missingLabels.length ? `Missing: ${missingLabels.join(', ')}` : '',
+        payload.note,
+      ]
+        .filter(Boolean)
+        .join(' · ')
 
       const attempt = {
         id: uid('da'),
@@ -851,7 +1054,8 @@ function createHospitalStore() {
         prescriptionVersionId: ticket.prescriptionVersionId,
         mealPlanVersionId: ticket.mealPlanVersionId,
         result: 'no',
-        discrepancyReason,
+        discrepancyReason: reasonText,
+        missingFoodIds: payload.missingFoodIds || [],
         serverId,
         at: nowIso(),
         timeLabel: timeLabel(),
@@ -861,18 +1065,73 @@ function createHospitalStore() {
         ...state,
         deliveryAttempts: [attempt, ...state.deliveryAttempts],
         kitchenTickets: state.kitchenTickets.map((t) =>
-          t.id === ticketId ? { ...t, prepStatus: 'discrepancy' } : t,
+          t.id === ticketId
+            ? {
+                ...t,
+                prepStatus: 'discrepancy',
+                needsFulfillment: true,
+                discrepancyReason: reasonText,
+                missingFoodIds: payload.missingFoodIds || [],
+                discrepancyAt: nowIso(),
+              }
+            : t,
         ),
       }
 
       notify(
-        ['kitchen', 'dietitian'],
+        ['kitchen'],
         'discrepancy',
-        `Discrepancy for ${ticket.patientName}: ${discrepancyReason} — not marked delivered`,
+        `FULFILL: ${ticket.patientName} Bed ${ticket.bed} · ${ticket.mealSlot} — not all food delivered. ${reasonText}`,
+        { ticketId, patientId: ticket.patientId, attemptId: attempt.id },
+      )
+      notify(
+        ['dietitian'],
+        'discrepancy',
+        `Server reported incomplete tray for ${ticket.patientName}: ${reasonText}`,
         { ticketId, patientId: ticket.patientId, attemptId: attempt.id },
       )
       emit()
       return { attempt }
+    },
+
+    /** Kitchen re-preps after Server NO — ticket back to preparing for handoff. */
+    fulfillDiscrepancy(ticketId) {
+      const ticket = state.kitchenTickets.find((t) => t.id === ticketId)
+      if (!ticket) return { error: 'Ticket not found' }
+      if (ticket.prepStatus !== 'discrepancy' && !ticket.needsFulfillment) {
+        return { error: 'Ticket is not awaiting fulfillment' }
+      }
+
+      state = {
+        ...state,
+        kitchenTickets: state.kitchenTickets.map((t) =>
+          t.id === ticketId
+            ? {
+                ...t,
+                prepStatus: 'preparing',
+                needsFulfillment: false,
+                fulfilledAt: nowIso(),
+                prepNotes: [
+                  t.prepNotes,
+                  t.discrepancyReason
+                    ? `RE-PREP after Server NO: ${t.discrepancyReason}`
+                    : 'RE-PREP after incomplete delivery report',
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              }
+            : t,
+        ),
+      }
+
+      notify(
+        ['server', 'dietitian'],
+        'fulfillment',
+        `Kitchen fulfilling incomplete tray for ${ticket.patientName} · Bed ${ticket.bed} · ${ticket.mealSlot} — will re-hand when ready`,
+        { ticketId, patientId: ticket.patientId },
+      )
+      emit()
+      return { ok: true }
     },
 
     submitFeedback(payload) {
@@ -886,11 +1145,248 @@ function createHospitalStore() {
       notify(
         ['dietitian'],
         'feedback',
-        `Meal feedback from patient ${payload.patientId}: intake ${payload.intake}`,
+        `Meal feedback from patient ${payload.patientId}: fullness ${payload.intake}`,
         { patientId: payload.patientId, ticketId: payload.ticketId, feedbackId: fb.id },
       )
       emit()
       return fb
+    },
+
+    /**
+     * Server collects tray after meal — records how much was actually eaten (plate observation).
+     * Notifies Doctor + Dietitian.
+     */
+    recordTrayIntake(ticketId, plateIntake, serverId = 'Server Demo') {
+      const ticket = state.kitchenTickets.find((t) => t.id === ticketId)
+      if (!ticket) return { error: 'Ticket not found' }
+      if (ticket.superseded) return { error: 'Ticket superseded' }
+      if (ticket.prepStatus !== 'delivered') {
+        return { error: 'Mark delivery YES first — then collect tray and log intake' }
+      }
+      if (ticket.plateIntake) {
+        return { error: 'Plate intake already recorded for this tray' }
+      }
+      const allowed = ['all', 'most', 'half', 'little', 'none']
+      if (!allowed.includes(plateIntake)) return { error: 'Pick how much was eaten' }
+
+      const rec = {
+        id: uid('ti'),
+        ticketId,
+        patientId: ticket.patientId,
+        patientName: ticket.patientName,
+        ward: ticket.ward,
+        bed: ticket.bed,
+        mealSlot: ticket.mealSlot,
+        mealDate: ticket.mealDate,
+        plateIntake,
+        serverId,
+        at: nowIso(),
+        timeLabel: timeLabel(),
+      }
+
+      state = {
+        ...state,
+        trayIntakes: [rec, ...state.trayIntakes],
+        kitchenTickets: state.kitchenTickets.map((t) =>
+          t.id === ticketId
+            ? { ...t, plateIntake, plateIntakeAt: rec.at, plateIntakeBy: serverId }
+            : t,
+        ),
+      }
+
+      const labels = {
+        all: 'All (finished)',
+        most: 'Most (~¾)',
+        half: 'Half (~½)',
+        little: 'Little (few bites)',
+        none: 'None (didn’t eat)',
+      }
+      const portion = labels[plateIntake] || plateIntake
+      notify(
+        ['doctor', 'dietitian'],
+        'tray_intake',
+        `${ticket.patientName} · Bed ${ticket.bed} · ${ticket.mealSlot}: ate ${portion} (Server tray collect)`,
+        { ticketId, patientId: ticket.patientId, trayIntakeId: rec.id, plateIntake },
+      )
+
+      // Malnutrition / poor intake streak: last 2 logged meals little or none
+      const recent = state.trayIntakes.filter((r) => r.patientId === ticket.patientId)
+      const low = (v) => v === 'little' || v === 'none'
+      if (recent.length >= 2 && recent.slice(0, 2).every((r) => low(r.plateIntake))) {
+        notify(
+          ['doctor', 'dietitian'],
+          'malnutrition_alert',
+          `Malnutrition risk: ${ticket.patientName} ate little/none on last 2 trays — review intake / ONS`,
+          { patientId: ticket.patientId, trayIntakeId: rec.id },
+        )
+      }
+      emit()
+      return { record: rec }
+    },
+
+    /** Delivered tray awaiting Server plate-intake log (collect round). */
+    getCollectableTicket(patientId) {
+      const date = todayStr()
+      return (
+        state.kitchenTickets.find(
+          (t) =>
+            t.patientId === patientId &&
+            !t.superseded &&
+            t.prepStatus === 'delivered' &&
+            !t.plateIntake &&
+            t.mealDate === date,
+        ) ||
+        state.kitchenTickets.find(
+          (t) =>
+            t.patientId === patientId &&
+            !t.superseded &&
+            t.prepStatus === 'delivered' &&
+            !t.plateIntake,
+        )
+      )
+    },
+
+    /**
+     * Patient craving → dish picks. Needs dietitian validation;
+     * until then kitchen follows the already-prescribed / approved plan.
+     */
+    submitDishChoiceRequest(payload) {
+      const patient = state.patients.find((p) => p.id === payload.patientId)
+      const req = {
+        id: uid('dcr'),
+        patientId: payload.patientId,
+        patientName: patient?.name || payload.patientId,
+        ward: patient?.ward || '',
+        bed: patient?.bed || '',
+        cravingText: payload.cravingText || '',
+        foodId: payload.foodId || '',
+        foodName: payload.foodName || '',
+        mealSlot: payload.mealSlot || 'lunch',
+        mealDate: payload.mealDate || todayStr(),
+        recommendedDishIds: payload.recommendedDishIds || [],
+        selectedDishIds: payload.selectedDishIds || [],
+        selectedDishNames: payload.selectedDishNames || [],
+        status: 'pending_dietitian',
+        dietitianNote: '',
+        createdAt: nowIso(),
+        timeLabel: timeLabel(),
+        resolvedAt: null,
+      }
+      // Supersede older pending requests for same patient+slot+date
+      const dishChoiceRequests = state.dishChoiceRequests.map((r) =>
+        r.patientId === req.patientId &&
+        r.mealSlot === req.mealSlot &&
+        r.mealDate === req.mealDate &&
+        r.status === 'pending_dietitian'
+          ? { ...r, status: 'superseded', resolvedAt: nowIso() }
+          : r,
+      )
+      state = { ...state, dishChoiceRequests: [req, ...dishChoiceRequests] }
+      notify(
+        ['dietitian'],
+        'dish_choice',
+        `URGENT: ${req.patientName} chose ${req.selectedDishNames.join(', ') || 'dishes'} for ${req.mealSlot} — validate now or kitchen cooks your prescribed plan`,
+        {
+          patientId: req.patientId,
+          requestId: req.id,
+          mealSlot: req.mealSlot,
+          urgent: true,
+        },
+      )
+      notify(
+        ['kitchen'],
+        'dish_choice',
+        `Hold note: ${req.patientName} requested dish change (${req.mealSlot}). Cook prescribed plan unless dietitian confirms.`,
+        { patientId: req.patientId, requestId: req.id, mealSlot: req.mealSlot },
+      )
+      emit()
+      return req
+    },
+
+    /**
+     * Mark patient discharged and snapshot doctor Rx + dietitian home diet for patient app.
+     */
+    issueDischargePlan(patientId, { dietitianHomeNotes = '', author = 'Dietitian' } = {}) {
+      const patient = state.patients.find((p) => p.id === patientId)
+      if (!patient) return { ok: false, error: 'Patient not found' }
+      const rx = getActivePrescription(patientId)
+      const plan = {
+        id: uid('dcp'),
+        ...buildDischargePlan({
+          patient,
+          rx,
+          mealPlans: state.mealPlans,
+          dietitianHomeNotes,
+          author,
+        }),
+        status: 'active',
+      }
+      const patients = state.patients.map((p) =>
+        p.id === patientId
+          ? { ...p, admissionStatus: 'discharged', dischargedAt: plan.dischargedAt }
+          : p,
+      )
+      // Only one active plan per patient
+      const dischargePlans = [
+        plan,
+        ...state.dischargePlans.map((d) =>
+          d.patientId === patientId && d.status === 'active' ? { ...d, status: 'archived' } : d,
+        ),
+      ]
+      state = { ...state, patients, dischargePlans }
+      notify(
+        ['patient', 'doctor'],
+        'discharge',
+        `Home diet issued for ${patient.name} — doctor recommendations + dietitian meal pattern`,
+        { patientId, planId: plan.id },
+      )
+      emit()
+      return { ok: true, plan }
+    },
+
+    getDischargePlan(patientId) {
+      return (
+        state.dischargePlans.find((d) => d.patientId === patientId && d.status === 'active') ||
+        null
+      )
+    },
+
+    respondDishChoiceRequest(requestId, { accept, note = '' } = {}) {
+      const prev = state.dishChoiceRequests.find((r) => r.id === requestId)
+      if (!prev || prev.status !== 'pending_dietitian') {
+        return { ok: false, error: 'Request not pending' }
+      }
+      const status = accept ? 'accepted' : 'rejected'
+      const dishChoiceRequests = state.dishChoiceRequests.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status,
+              dietitianNote: note,
+              resolvedAt: nowIso(),
+              timeLabel: timeLabel(),
+            }
+          : r,
+      )
+      state = { ...state, dishChoiceRequests }
+      const names = prev.selectedDishNames.join(', ') || 'selection'
+      if (accept) {
+        notify(
+          ['kitchen', 'patient'],
+          'dish_choice',
+          `Dietitian APPROVED patient dish choice for ${prev.patientName} (${prev.mealSlot}): ${names}. Update tray accordingly.`,
+          { patientId: prev.patientId, requestId, accepted: true },
+        )
+      } else {
+        notify(
+          ['kitchen', 'patient'],
+          'dish_choice',
+          `Dietitian kept prescribed plan for ${prev.patientName} (${prev.mealSlot}). Patient choice not approved${note ? `: ${note}` : ''}.`,
+          { patientId: prev.patientId, requestId, accepted: false },
+        )
+      }
+      emit()
+      return { ok: true, request: dishChoiceRequests.find((r) => r.id === requestId) }
     },
 
     markNotificationRead(id) {

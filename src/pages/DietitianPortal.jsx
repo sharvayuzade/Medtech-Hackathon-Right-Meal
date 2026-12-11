@@ -1,24 +1,33 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
-import { FOOD_DB, MEAL_SLOTS, NUTRIENT_SOURCES, calcNutrients, getFood } from '../data/foodDatabase'
+import { isTubeRoute } from '../data/enteralNutrition'
+import {
+  MEAL_SLOTS,
+  NUTRIENT_SOURCES,
+  calcNutrients,
+  defaultTrayItems,
+  foodAllergenConflict,
+  foodsForTexture,
+  getFood,
+  groupLiquidFoods,
+  groupSoftFoods,
+  isLiquidTexture,
+  isPureeTexture,
+  isSoftTexture,
+} from '../data/foodDatabase'
+import { clinicalCapsForRx } from '../data/clinicalCaps'
+import {
+  NIN_UTENSILS,
+  getNinMeasure,
+  ninHouseholdHint,
+  ninReferenceGrams,
+} from '../data/ninHouseholdMeasures'
+import { estimateCookedPortion } from '../data/cookedYields'
+import { plateIntakeLabel } from '../data/plateIntake'
 import { useHospital } from '../hooks/useHospital'
-
-const BASE_TRAY = [
-  { foodId: 'khichdi', grams: 180 },
-  { foodId: 'dal', grams: 100 },
-  { foodId: 'veg', grams: 120 },
-  { foodId: 'curd', grams: 80 },
-  { foodId: 'fruit', grams: 50 },
-]
-
-function defaultTrayForPatient(patient) {
-  const allergies = patient?.allergies || []
-  return BASE_TRAY.filter((it) => {
-    const food = getFood(it.foodId)
-    return !food?.allergens?.some((a) => allergies.includes(a))
-  })
-}
+import { useNavFocus } from '../NavFocusContext'
+import { usePhase2 } from '../Phase2Context'
 
 export default function DietitianPortal() {
   const {
@@ -26,12 +35,16 @@ export default function DietitianPortal() {
     prescriptions,
     mealPlans,
     feedback,
+    trayIntakes,
+    dishChoiceRequests,
     patientPrefs,
     notifications,
     shortageRequests,
     saveMealPlanDraft,
     approveMealPlan,
     resolveShortage,
+    respondDishChoiceRequest,
+    issueDischargePlan,
     getActivePrescription,
     todayStr,
   } = useHospital()
@@ -41,42 +54,172 @@ export default function DietitianPortal() {
   const patient = patients.find((p) => p.id === patientId) || patients[0]
   const rx = patient ? getActivePrescription(patient.id) : null
   const prefs = patientPrefs[patient?.id] || {}
+  const texture = rx?.texture || 'regular'
+  const tubeMode = isTubeRoute(rx?.feedingRoute)
+  const liquidMode = isLiquidTexture(texture)
+  const softMode = isSoftTexture(texture)
+  const pureeMode = isPureeTexture(texture)
+
+  const allowedFoods = useMemo(() => foodsForTexture(texture), [texture])
+  const liquidGroups = useMemo(() => groupLiquidFoods(allowedFoods), [allowedFoods])
+  const softGroups = useMemo(() => groupSoftFoods(allowedFoods), [allowedFoods])
 
   const [mealSlot, setMealSlot] = useState('lunch')
-  const [items, setItems] = useState(() => defaultTrayForPatient(patients[0]))
+  const [items, setItems] = useState(() =>
+    defaultTrayItems(
+      getActivePrescription(patients[0]?.id)?.texture || 'regular',
+      patients[0]?.allergies || [],
+    ),
+  )
   const [spiceLevel, setSpiceLevel] = useState('mild')
   const [prepNotes, setPrepNotes] = useState('Low salt; soft texture; no nuts')
   const [kcalTarget, setKcalTarget] = useState(1600)
   const [proteinTarget, setProteinTarget] = useState(45)
   const [status, setStatus] = useState('')
   const [draftId, setDraftId] = useState(null)
+  const [homeDietNotes, setHomeDietNotes] = useState('')
+  const [customName, setCustomName] = useState('')
+  const [customGrams, setCustomGrams] = useState(100)
+  const [customNote, setCustomNote] = useState('')
+  const { focus, clearFocus } = useNavFocus()
+  const { openPhase2 } = usePhase2()
 
   const nutrients = useMemo(() => calcNutrients(items), [items])
+  const caps = useMemo(() => clinicalCapsForRx(rx, patient), [rx, patient])
+  const allergyHits = useMemo(
+    () =>
+      items
+        .map((it) => foodAllergenConflict(it.foodId, patient?.allergies || []))
+        .filter(Boolean),
+    [items, patient?.allergies],
+  )
 
   const selectPatient = (id) => {
     const next = patients.find((p) => p.id === id)
+    const nextRx = getActivePrescription(id)
+    const nextTexture = nextRx?.texture || 'regular'
+    const nextRoute = nextRx?.feedingRoute || 'oral'
     setPatientId(id)
     setDraftId(null)
     setStatus('')
-    setItems(defaultTrayForPatient(next))
-    setSpiceLevel('mild')
+    setItems(defaultTrayItems(nextTexture, next?.allergies || []))
+    setSpiceLevel(isLiquidTexture(nextTexture) || nextTexture === 'puree' ? 'none' : 'mild')
     setPrepNotes(
-      next?.allergies?.length
-        ? `Avoid: ${next.allergies.join(', ')}`
-        : 'Low salt; soft texture',
+      isTubeRoute(nextRoute)
+        ? `Tube route ${nextRoute.toUpperCase()} — use Phase 2 Critical Care for NG/NJ/PEG feeds`
+        : isLiquidTexture(nextTexture)
+          ? next?.allergies?.length
+            ? `Liquid diet — avoid: ${next.allergies.join(', ')}`
+            : 'Liquid diet — blend smooth; no solids'
+          : nextTexture === 'puree'
+            ? 'Puree texture — smooth mash; no lumps'
+            : nextTexture === 'soft'
+              ? 'Soft solids — easy chew; well-cooked'
+              : next?.allergies?.length
+                ? `Avoid: ${next.allergies.join(', ')}`
+                : 'Low salt; texture per Rx',
     )
   }
+
+  // If Rx texture changes while patient selected, drop catalog solids; keep custom write-ups
+  useEffect(() => {
+    if (!rx) return
+    const allowed = new Set(foodsForTexture(rx.texture || 'regular').map((f) => f.id))
+    setItems((prev) => {
+      const next = prev.filter(
+        (it) => it.custom || String(it.foodId || '').startsWith('custom-') || allowed.has(it.foodId),
+      )
+      if (next.length === prev.length) return prev
+      if (next.length === 0) {
+        return defaultTrayItems(rx.texture || 'regular', patient?.allergies || [])
+      }
+      return next
+    })
+  }, [rx?.id, rx?.texture, patient?.allergies])
+
+  useEffect(() => {
+    if (!focus?.patientId) return
+    selectPatient(focus.patientId)
+    setStatus(
+      focus.type === 'new_rx'
+        ? 'Opened from notification — new prescription for this patient.'
+        : focus.type === 'dish_choice'
+          ? 'Opened from notification — review patient dish choice.'
+          : focus.type === 'feedback' || focus.type === 'prefs'
+            ? 'Opened from notification — patient prefs/feedback.'
+            : 'Opened from notification.',
+    )
+    clearFocus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- navigate once per focus id
+  }, [focus?.id])
 
   const addItem = (foodId) => {
     if (items.some((i) => i.foodId === foodId)) return
     const food = getFood(foodId)
+    if (!allowedFoods.some((f) => f.id === foodId)) {
+      setStatus(
+        `Blocked: ${food?.name || foodId} is not allowed for texture “${texture}” (liquid Rx → liquids only).`,
+      )
+      return
+    }
     const hit = food?.allergens?.find((a) => (patient?.allergies || []).includes(a))
     if (hit) {
       setStatus(`Blocked: ${food.name} contains allergen ${hit}`)
       return
     }
-    setItems([...items, { foodId, grams: 100 }])
+    setItems([...items, { foodId, grams: liquidMode ? 200 : 100 }])
   }
+
+  const addCustomItem = (e) => {
+    e?.preventDefault?.()
+    const name = customName.trim()
+    if (!name) {
+      setStatus('Write an item name before adding.')
+      return
+    }
+    const allergyHit = (patient?.allergies || []).find((a) =>
+      name.toLowerCase().includes(String(a).toLowerCase()),
+    )
+    if (allergyHit) {
+      setStatus(`Blocked: custom item text mentions allergen “${allergyHit}”`)
+      return
+    }
+    const foodId = `custom-${Date.now().toString(36)}`
+    setItems([
+      ...items,
+      {
+        foodId,
+        label: name,
+        grams: Number(customGrams) || (liquidMode ? 200 : 100),
+        custom: true,
+        note: customNote.trim() || '',
+      },
+    ])
+    setCustomName('')
+    setCustomNote('')
+    setCustomGrams(liquidMode ? 200 : 100)
+    setStatus(`Added custom item: ${name}`)
+  }
+
+  const renderFoodChips = (list) => (
+    <div className="chip-toggle-row">
+      {list.map((f) => {
+        const conflict = foodAllergenConflict(f.id, patient?.allergies || [])
+        return (
+          <button
+            key={f.id}
+            type="button"
+            className={`chip-toggle ${items.some((i) => i.foodId === f.id) ? 'on' : ''} ${conflict ? 'chip-allergy-block' : ''}`}
+            title={conflict ? `BLOCKED — allergen: ${conflict.allergen}` : undefined}
+            onClick={() => addItem(f.id)}
+          >
+            {f.name}
+            {conflict ? <em className="allergy-chip-tag"> Allergy</em> : null}
+          </button>
+        )
+      })}
+    </div>
+  )
 
   const saveDraft = () => {
     if (!rx || !patient) return
@@ -100,8 +243,13 @@ export default function DietitianPortal() {
 
   const approve = () => {
     if (!rx || !patient) return
+    if (allergyHits.length) {
+      setStatus(
+        `Blocked: allergy conflict — ${allergyHits.map((h) => `${h.food.name} (${h.allergen})`).join(', ')}`,
+      )
+      return
+    }
     const current = draftId ? mealPlans.find((m) => m.id === draftId) : null
-    // Always create a fresh draft if none, or if previous plan was already approved
     const reuseId = current && current.status !== 'approved' && !current.superseded ? draftId : null
     const plan = saveMealPlanDraft({
       id: reuseId || undefined,
@@ -127,6 +275,11 @@ export default function DietitianPortal() {
   }
 
   const patientFeedback = feedback.filter((f) => f.patientId === patientId)
+  const patientTrayIntakes = (trayIntakes || []).filter((r) => r.patientId === patientId)
+  const pendingDishChoices = (dishChoiceRequests || []).filter(
+    (r) => r.status === 'pending_dietitian',
+  )
+  const patientDishChoices = (dishChoiceRequests || []).filter((r) => r.patientId === patientId)
   const myNotifs = notifications.filter((n) => n.recipientRole === 'dietitian').slice(0, 5)
 
   return (
@@ -136,11 +289,73 @@ export default function DietitianPortal() {
           <p className="eyebrow">Translate clinical Rx into meals</p>
           <h1>Diet formulation</h1>
           <p className="lede">
-            Estimates show kcal / protein / carbs / fat only. Approve sends a versioned ticket to
-            kitchen.
+            Macros + K / P / Na + fluid for renal/DM guardrails. Allergen items are hard-blocked.
+            Approve sends a versioned ticket to kitchen.
           </p>
         </div>
       </section>
+
+      {pendingDishChoices.length ? (
+        <div className="panel dish-choice-urgent">
+          <header className="patient-meal-panel-head">
+            <h3>Urgent · patient dish choices</h3>
+            <p>
+              Validate now. If you skip, kitchen keeps cooking your prescribed / approved plan.
+            </p>
+          </header>
+          <ul className="dish-choice-list">
+            {pendingDishChoices.map((r) => (
+              <li key={r.id} className="dish-choice-item">
+                <div>
+                  <strong>
+                    {r.patientName} · {r.ward} Bed {r.bed}
+                  </strong>
+                  <p className="muted tiny">
+                    “{r.cravingText}” → {r.foodName} · {r.mealSlot} {r.mealDate}
+                  </p>
+                  <p>
+                    Wants: <strong>{r.selectedDishNames.join(', ')}</strong>
+                  </p>
+                </div>
+                <div className="cta-row">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      respondDishChoiceRequest(r.id, {
+                        accept: true,
+                        note: 'Approved — update tray / ticket to match patient choice',
+                      })
+                      setPatientId(r.patientId)
+                      setStatus(
+                        `Accepted ${r.patientName}'s dish choice. Adjust tray items & re-approve if needed.`,
+                      )
+                    }}
+                  >
+                    Accept choice
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => {
+                      respondDishChoiceRequest(r.id, {
+                        accept: false,
+                        note: 'Keep prescribed plan — clinical fit / stock',
+                      })
+                      setPatientId(r.patientId)
+                      setStatus(
+                        `Kept prescribed plan for ${r.patientName}. Kitchen notified to ignore patient pick.`,
+                      )
+                    }}
+                  >
+                    Keep prescribed
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="dash-grid">
         <aside className="panel">
@@ -228,8 +443,35 @@ export default function DietitianPortal() {
                     {rx.feedingRoute} · texture={rx.texture}
                   </p>
                   <p className="muted">{rx.clinicalNotes}</p>
+                  {rx.clinicalFlags ? (
+                    <p className="clinical-flags-banner">
+                      <strong>Clinical flags:</strong> {rx.clinicalFlags}
+                    </p>
+                  ) : null}
+                  <p className="muted tiny">
+                    Allergies:{' '}
+                    {(patient.allergies || []).length
+                      ? patient.allergies.join(', ')
+                      : 'none'}
+                    {caps.note ? ` · ${caps.note}` : ''}
+                    {rx.fluidLimitMlDay ? ` · Fluid ≤${rx.fluidLimitMlDay} mL/day` : ''}
+                    {rx.carbCapGMeal ? ` · Carbs ≤${rx.carbCapGMeal} g/meal` : ''}
+                  </p>
                 </div>
               </div>
+
+              {allergyHits.length ? (
+                <div className="alert-lock allergy-hard-block">
+                  Allergy hard-block — remove:{' '}
+                  {allergyHits.map((h) => `${h.food.name} (${h.allergen})`).join(', ')}. Approve is
+                  disabled until cleared.
+                </div>
+              ) : (patient.allergies || []).length ? (
+                <p className="allergy-safe-note">
+                  Allergy list active ({patient.allergies.join(', ')}) — conflicting foods are
+                  blocked on add and approve.
+                </p>
+              ) : null}
 
               {prefs.vegetarian != null || prefs.dislikes ? (
                 <div className="pref-banner">
@@ -244,10 +486,29 @@ export default function DietitianPortal() {
                 <p className="muted tiny">No patient prefs yet.</p>
               )}
 
-              {rx.oralIntakeStatus === 'npo' ? (
+              {rx.oralIntakeStatus === 'npo' && !tubeMode ? (
                 <div className="alert-lock">
-                  Patient is NPO — do not approve oral meal items. Use Critical Care (Phase 2) for
-                  enteral/PN.
+                  Patient is NPO with no tube route — do not approve oral trays. Set NG/NJ/PEG on
+                  doctor Rx, then open Phase 2 Critical Care for enteral/PN planning.
+                </div>
+              ) : tubeMode ? (
+                <div className="alert-lock enteral-banner">
+                  <strong>
+                    NG / NJ / PEG · Phase 2 Critical Care
+                    {rx.oralIntakeStatus === 'npo' ? ' · NPO' : ''} · route{' '}
+                    {String(rx.feedingRoute).toUpperCase()}
+                  </strong>
+                  <p className="muted tiny" style={{ margin: '0.45rem 0 0.75rem' }}>
+                    Tube feeds (formulas, fibre rules, blenderised limits, PEG stoma care) live in
+                    Phase 2 — not the oral soft/puree tray builder.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => openPhase2?.()}
+                  >
+                    Open Phase 2 · Assisted nutrition
+                  </button>
                 </div>
               ) : (
                 <>
@@ -296,61 +557,278 @@ export default function DietitianPortal() {
                   </label>
 
                   <div className="food-picker">
-                    <span className="eyebrow">Add foods</span>
-                    <div className="chip-toggle-row">
-                      {FOOD_DB.map((f) => (
-                        <button
-                          key={f.id}
-                          type="button"
-                          className="chip-toggle"
-                          onClick={() => addItem(f.id)}
-                        >
-                          {f.name}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="eyebrow">
+                      Add foods · filtered for texture: {texture}
+                      {liquidMode ? ' (liquids only — no solids)' : ''}
+                      {softMode ? ' (soft solids)' : ''}
+                      {pureeMode ? ' (puree / mash)' : ''}
+                    </span>
+                    {liquidMode ? (
+                      <div className="liquid-food-sections">
+                        {texture !== 'clear_liquid' && texture !== 'full_liquid' ? (
+                          <p className="muted tiny">
+                            Clear / full / fortified liquids for calorie–protein targets. Solids
+                            (roti, rice, paneer) are hidden for this Rx.
+                          </p>
+                        ) : null}
+                        {texture !== 'full_liquid' && liquidGroups.clear.length ? (
+                          <div>
+                            <strong className="liquid-group-label">Clear liquids</strong>
+                            {renderFoodChips(liquidGroups.clear)}
+                          </div>
+                        ) : null}
+                        {texture !== 'clear_liquid' && liquidGroups.full.length ? (
+                          <div>
+                            <strong className="liquid-group-label">Full liquids</strong>
+                            {renderFoodChips(liquidGroups.full)}
+                          </div>
+                        ) : null}
+                        {texture !== 'clear_liquid' && liquidGroups.fortified.length ? (
+                          <div>
+                            <strong className="liquid-group-label">
+                              Fortified / high protein–calorie
+                            </strong>
+                            {renderFoodChips(liquidGroups.fortified)}
+                          </div>
+                        ) : null}
+                        {texture === 'clear_liquid' && liquidGroups.clear.length
+                          ? renderFoodChips(liquidGroups.clear)
+                          : null}
+                      </div>
+                    ) : softMode || pureeMode ? (
+                      <div className="liquid-food-sections">
+                        <p className="muted tiny">
+                          {pureeMode
+                            ? 'Puree / mash only — smooth, no lumps. Soft cubes that are not mashable are hidden.'
+                            : 'Soft solids for easy chew/swallow — IFCT / INDB / USDA estimates (demo).'}{' '}
+                          Liquids optional below.
+                        </p>
+                        {softGroups.protein.length ? (
+                          <div>
+                            <strong className="liquid-group-label">
+                              {pureeMode ? 'Puree protein' : 'Soft protein'}
+                            </strong>
+                            {renderFoodChips(softGroups.protein)}
+                          </div>
+                        ) : null}
+                        {softGroups.cereal.length ? (
+                          <div>
+                            <strong className="liquid-group-label">
+                              {pureeMode ? 'Puree cereals / grains' : 'Soft cereals / grains'}
+                            </strong>
+                            {renderFoodChips(softGroups.cereal)}
+                          </div>
+                        ) : null}
+                        {softGroups.veg.length ? (
+                          <div>
+                            <strong className="liquid-group-label">
+                              {pureeMode ? 'Puree / mashed vegetables' : 'Soft vegetables'}
+                            </strong>
+                            {renderFoodChips(softGroups.veg)}
+                          </div>
+                        ) : null}
+                        {softGroups.fruit.length || softGroups.dairy.length ? (
+                          <div>
+                            <strong className="liquid-group-label">
+                              {pureeMode ? 'Mashed fruit & dairy' : 'Soft fruit & dairy'}
+                            </strong>
+                            {renderFoodChips([...softGroups.fruit, ...softGroups.dairy])}
+                          </div>
+                        ) : null}
+                        {softGroups.fat.length ? (
+                          <div>
+                            <strong className="liquid-group-label">Fat enrichment</strong>
+                            {renderFoodChips(softGroups.fat)}
+                          </div>
+                        ) : null}
+                        {softGroups.liquids.length ? (
+                          <div>
+                            <strong className="liquid-group-label">Also OK · liquids</strong>
+                            {renderFoodChips(softGroups.liquids)}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : (
+                      renderFoodChips(allowedFoods)
+                    )}
                   </div>
 
+                  <form className="custom-food-add" onSubmit={addCustomItem}>
+                    <span className="eyebrow">Add custom item (write your own)</span>
+                    <p className="muted tiny">
+                      For foods not in the catalog — kitchen sees the written name + grams.
+                      Nutrients stay blank (estimate separately).
+                    </p>
+                    <div className="field-row">
+                      <label>
+                        Item name
+                        <input
+                          value={customName}
+                          onChange={(e) => setCustomName(e.target.value)}
+                          placeholder="e.g. Soft lauki stew, low-Na"
+                        />
+                      </label>
+                      <label>
+                        Grams (raw)
+                        <input
+                          type="number"
+                          min={1}
+                          value={customGrams}
+                          onChange={(e) => setCustomGrams(Number(e.target.value))}
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      Prep note (optional)
+                      <input
+                        value={customNote}
+                        onChange={(e) => setCustomNote(e.target.value)}
+                        placeholder="e.g. no tadka, mash smooth"
+                      />
+                    </label>
+                    <button type="submit" className="btn btn-primary btn-sm">
+                      + Add item
+                    </button>
+                  </form>
+
+                  <p className="muted tiny" style={{ marginBottom: '0.5rem' }}>
+                    Grams are <strong>uncooked (raw)</strong> edible weights (NIN DGI 2024). Est.
+                    cooked plating uses IFCT context + IDA / Bognár yields — not NIN cooked values.
+                  </p>
                   <table className="portion-table editable">
                     <thead>
                       <tr>
                         <th>Item</th>
-                        <th>g</th>
+                        <th>Uncooked (raw) g</th>
+                        <th>Est. cooked g</th>
+                        <th>NIN household measure</th>
                         <th></th>
                       </tr>
                     </thead>
                     <tbody>
-                      {items.map((it) => (
-                        <tr key={it.foodId}>
-                          <td>{getFood(it.foodId)?.name}</td>
-                          <td>
-                            <input
-                              type="number"
-                              value={it.grams}
-                              onChange={(e) =>
-                                setItems(
-                                  items.map((x) =>
-                                    x.foodId === it.foodId
-                                      ? { ...x, grams: Number(e.target.value) }
-                                      : x,
-                                  ),
-                                )
-                              }
-                            />
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              onClick={() => setItems(items.filter((x) => x.foodId !== it.foodId))}
-                            >
-                              Remove
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                      {items.map((it) => {
+                        const isCustom = it.custom || String(it.foodId || '').startsWith('custom-')
+                        const nin = getNinMeasure(it.foodId)
+                        const hint = ninHouseholdHint(it.foodId, it.grams)
+                        const refG = ninReferenceGrams(it.foodId)
+                        const cooked = estimateCookedPortion(it.foodId, it.grams)
+                        return (
+                          <tr key={it.foodId}>
+                            <td>
+                              {isCustom ? (
+                                <div className="custom-item-cell">
+                                  <input
+                                    value={it.label || ''}
+                                    onChange={(e) =>
+                                      setItems(
+                                        items.map((x) =>
+                                          x.foodId === it.foodId
+                                            ? { ...x, label: e.target.value }
+                                            : x,
+                                        ),
+                                      )
+                                    }
+                                    aria-label="Custom item name"
+                                  />
+                                  {it.note ? (
+                                    <span className="muted tiny">{it.note}</span>
+                                  ) : (
+                                    <span className="muted tiny">Custom write-up</span>
+                                  )}
+                                </div>
+                              ) : (
+                                getFood(it.foodId)?.name
+                              )}
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                value={it.grams}
+                                onChange={(e) =>
+                                  setItems(
+                                    items.map((x) =>
+                                      x.foodId === it.foodId
+                                        ? { ...x, grams: Number(e.target.value) }
+                                        : x,
+                                    ),
+                                  )
+                                }
+                              />
+                              {refG ? (
+                                <button
+                                  type="button"
+                                  className="btn btn-ghost btn-sm"
+                                  style={{ marginTop: '0.25rem' }}
+                                  onClick={() =>
+                                    setItems(
+                                      items.map((x) =>
+                                        x.foodId === it.foodId ? { ...x, grams: refG } : x,
+                                      ),
+                                    )
+                                  }
+                                >
+                                  Use NIN {refG}g
+                                </button>
+                              ) : null}
+                            </td>
+                            <td className="nin-measure-cell">
+                              {isCustom ? (
+                                <span className="muted tiny">No catalog yield — weigh batch</span>
+                              ) : cooked.cookedGrams != null ? (
+                                <>
+                                  <strong>≈ {cooked.cookedGrams} g</strong>
+                                  <span className="muted tiny">
+                                    ×{cooked.yieldFactor} · {cooked.method}
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="muted tiny">{cooked.note}</span>
+                              )}
+                            </td>
+                            <td className="nin-measure-cell">
+                              {isCustom ? (
+                                <span className="muted tiny">—</span>
+                              ) : hint ? (
+                                <>
+                                  <strong>{hint.text}</strong>
+                                  <span className="muted tiny">{hint.detail}</span>
+                                </>
+                              ) : (
+                                <span className="muted tiny">
+                                  No NIN household measure mapped — leave blank (do not invent)
+                                </span>
+                              )}
+                              {!isCustom && nin?.measure ? (
+                                <span className="muted tiny">Printed: {nin.measure}</span>
+                              ) : null}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                onClick={() =>
+                                  setItems(items.filter((x) => x.foodId !== it.foodId))
+                                }
+                              >
+                                Remove
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      })}
                     </tbody>
                   </table>
+
+                  <details className="nin-utensil-legend">
+                    <summary>NIN standard utensils (Annexure I)</summary>
+                    <ul className="history-list">
+                      {NIN_UTENSILS.map((u) => (
+                        <li key={u.id}>
+                          <strong>{u.label}</strong> — {u.plain} · {u.capacity}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
 
                   <div className="target-row">
                     <div>
@@ -368,10 +846,49 @@ export default function DietitianPortal() {
                       </strong>
                     </div>
                   </div>
+                  <div className="target-row renal-micros">
+                    <div className={caps.potassiumMgMax && nutrients.k > caps.potassiumMgMax ? 'cap-over' : ''}>
+                      <span>K mg {caps.potassiumMgMax ? `(≤${caps.potassiumMgMax})` : ''}</span>
+                      <strong>{nutrients.k}</strong>
+                    </div>
+                    <div className={caps.phosphorusMgMax && nutrients.p > caps.phosphorusMgMax ? 'cap-over' : ''}>
+                      <span>P mg {caps.phosphorusMgMax ? `(≤${caps.phosphorusMgMax})` : ''}</span>
+                      <strong>{nutrients.p}</strong>
+                    </div>
+                    <div className={caps.sodiumMgMax && nutrients.na > caps.sodiumMgMax ? 'cap-over' : ''}>
+                      <span>Na mg {caps.sodiumMgMax ? `(≤${caps.sodiumMgMax})` : ''}</span>
+                      <strong>{nutrients.na}</strong>
+                    </div>
+                    <div className={(caps.fluidMlMax || rx.fluidLimitMlDay) && nutrients.fluidMl > Number(caps.fluidMlMax || (Number(rx.fluidLimitMlDay) / 3)) ? 'cap-over' : ''}>
+                      <span>
+                        Fluid mL
+                        {caps.fluidMlMax
+                          ? ` (≤${caps.fluidMlMax}/meal)`
+                          : rx.fluidLimitMlDay
+                            ? ` (day ≤${rx.fluidLimitMlDay})`
+                            : ''}
+                      </span>
+                      <strong>{nutrients.fluidMl}</strong>
+                    </div>
+                    {(caps.showCarbCap || rx.carbCapGMeal) && (
+                      <div
+                        className={
+                          Number(rx.carbCapGMeal || caps.carbsGMax) &&
+                          nutrients.carbs > Number(rx.carbCapGMeal || caps.carbsGMax)
+                            ? 'cap-over'
+                            : ''
+                        }
+                      >
+                        <span>Carb cap {rx.carbCapGMeal || caps.carbsGMax}g</span>
+                        <strong>{nutrients.carbs}</strong>
+                      </div>
+                    )}
+                  </div>
                   <aside className="nutrient-refs">
                     <p>
-                      <strong>Estimates only</strong> — static per-100g values in-app (not a live
-                      database pull). Dietitian must approve.
+                      <strong>Estimates + NIN measures</strong> — kcal/macros are demo per-100g
+                      values. Household bowls/spoons follow ICMR–NIN DGI 2024 printed raw quantities
+                      only (no invented cooked yields). Dietitian must approve.
                     </p>
                     <p className="muted tiny">Reference sources:</p>
                     <ul>
@@ -390,13 +907,84 @@ export default function DietitianPortal() {
                     <button type="button" className="btn btn-ghost" onClick={saveDraft}>
                       Save draft
                     </button>
-                    <button type="button" className="btn btn-primary" onClick={approve}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={approve}
+                      disabled={allergyHits.length > 0}
+                    >
                       Approve → Kitchen
                     </button>
                   </div>
                   {status ? <p className="comorbidity">{status}</p> : null}
                 </>
               )}
+
+              <h3>Discharge · home diet</h3>
+              <p className="muted tiny">
+                Issues a take-home sheet: doctor recommendations (low salt, high protein, …) + your
+                meal pattern. Patient app switches to “My home diet”.
+              </p>
+              <label>
+                Home guidance note
+                <textarea
+                  rows={2}
+                  value={homeDietNotes}
+                  onChange={(e) => setHomeDietNotes(e.target.value)}
+                  placeholder="e.g. Low salt soft meals for 2 weeks; no fried outside food…"
+                />
+              </label>
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ marginTop: '0.5rem' }}
+                disabled={!patient || patient.admissionStatus === 'discharged'}
+                onClick={() => {
+                  const result = issueDischargePlan(patient.id, {
+                    dietitianHomeNotes: homeDietNotes,
+                    author: 'Dietitian Demo',
+                  })
+                  if (!result?.ok) {
+                    setStatus(result?.error || 'Could not issue home diet')
+                    return
+                  }
+                  setStatus(
+                    `Home diet issued for ${patient.name}. They’ll see doctor tips + your meal pattern after discharge.`,
+                  )
+                  setHomeDietNotes('')
+                }}
+              >
+                Issue home diet & discharge
+              </button>
+
+              <h3>Dish choice history (this patient)</h3>
+              <ul className="history-list">
+                {patientDishChoices.length === 0 ? (
+                  <li className="muted">No craving requests yet</li>
+                ) : (
+                  patientDishChoices.slice(0, 6).map((r) => (
+                    <li key={r.id}>
+                      {r.timeLabel}: {r.selectedDishNames.join(', ')} · {r.status}
+                      {r.dietitianNote ? ` — ${r.dietitianNote}` : ''}
+                    </li>
+                  ))
+                )}
+              </ul>
+
+              <h3>Server plate intake</h3>
+              <ul className="history-list">
+                {patientTrayIntakes.length === 0 ? (
+                  <li className="muted">
+                    None yet — Server logs All / ~¾ / ~½ / little / none on tray collect.
+                  </li>
+                ) : (
+                  patientTrayIntakes.map((r) => (
+                    <li key={r.id}>
+                      {r.timeLabel}: {r.mealSlot} · ate {plateIntakeLabel(r.plateIntake)}
+                    </li>
+                  ))
+                )}
+              </ul>
 
               <h3>Patient feedback inbox</h3>
               <ul className="history-list">
@@ -405,7 +993,7 @@ export default function DietitianPortal() {
                 ) : (
                   patientFeedback.map((f) => (
                     <li key={f.id}>
-                      {f.timeLabel}: rating {f.rating}/5 · spice {f.spice} · intake {f.intake} ·{' '}
+                      {f.timeLabel}: rating {f.rating}/5 · spice {f.spice} · fullness {f.intake} ·{' '}
                       {f.comment || ''}
                     </li>
                   ))

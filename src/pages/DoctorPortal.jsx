@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppShell from '../components/AppShell'
 import CaseFileQr from '../components/CaseFileQr'
 import NotificationBell from '../components/NotificationBell'
@@ -9,13 +9,16 @@ import {
   ROUTE_AUTH,
   TEXTURES,
 } from '../data/foodDatabase'
+import { plateIntakeLabel } from '../data/plateIntake'
 import { useHospital } from '../hooks/useHospital'
+import { useNavFocus } from '../NavFocusContext'
 
 export default function DoctorPortal() {
   const {
     patients,
     prescriptions,
     deliveryAttempts,
+    trayIntakes,
     kitchenTickets,
     doctorNotes,
     createPrescription,
@@ -33,15 +36,20 @@ export default function DoctorPortal() {
     routeAuthorization: rx?.routeAuthorization || 'permitted',
     texture: rx?.texture || 'regular',
     clinicalNotes: rx?.clinicalNotes || fallbackPatient?.notes || '',
+    clinicalFlags: rx?.clinicalFlags || '',
+    fluidLimitMlDay: rx?.fluidLimitMlDay || (fallbackPatient?.diagnosis?.includes('CKD') ? '1500' : ''),
+    carbCapGMeal: rx?.carbCapGMeal || '',
     npoScope: rx?.npoScope || '',
   })
 
   const [form, setForm] = useState(() => formFromRx(null, patients[0]))
   const [msg, setMsg] = useState('')
+  const { focus, clearFocus } = useNavFocus()
 
   const active = patient ? getActivePrescription(patient.id) : null
   const history = prescriptions.filter((p) => p.patientId === patient?.id)
   const deliveries = deliveryAttempts.filter((d) => d.patientId === patient?.id)
+  const intakes = (trayIntakes || []).filter((r) => r.patientId === patient?.id)
   const notes = doctorNotes[patient?.id] || { rxHistoryNote: '', deliveryNote: '' }
   const openTickets = kitchenTickets.filter((t) => !t.superseded && t.prepStatus !== 'delivered')
   const yesToday = deliveryAttempts.filter((d) => d.result === 'yes').length
@@ -54,6 +62,14 @@ export default function DoctorPortal() {
     setForm(formFromRx(rx, next))
     setMsg('')
   }
+
+  useEffect(() => {
+    if (!focus?.patientId) return
+    selectPatient(focus.patientId)
+    setMsg('Opened from notification — patient chart loaded.')
+    clearFocus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.id])
 
   const loadRxIntoForm = (rx) => {
     setForm(formFromRx(rx, patient))
@@ -156,6 +172,8 @@ export default function DoctorPortal() {
 
               <CaseFileQr
                 patientId={patient.id}
+                accessToken={patient.accessToken}
+                wristbandId={patient.wristbandId}
                 patientName={patient.name}
                 hospitalId={patient.hospitalId}
                 ward={patient.ward}
@@ -250,6 +268,39 @@ export default function DoctorPortal() {
                     onChange={(e) => setForm({ ...form, clinicalNotes: e.target.value })}
                   />
                 </label>
+                <label>
+                  Clinical flags (Phase 2 · drug–food / labs)
+                  <textarea
+                    rows={2}
+                    value={form.clinicalFlags}
+                    onChange={(e) => setForm({ ...form, clinicalFlags: e.target.value })}
+                    placeholder="e.g. Warfarin — limit vitamin K greens; K+ 5.2 — low-K tray"
+                  />
+                </label>
+                <p className="muted tiny phase2-inline">
+                  Phase 2: auto-pull labs + meds. For now this free-text flag rides with the Rx to
+                  dietitian.
+                </p>
+                <div className="field-row">
+                  <label>
+                    Fluid limit (mL / day)
+                    <input
+                      type="number"
+                      value={form.fluidLimitMlDay}
+                      onChange={(e) => setForm({ ...form, fluidLimitMlDay: e.target.value })}
+                      placeholder="e.g. 1500 for CKD"
+                    />
+                  </label>
+                  <label>
+                    Carb cap (g / meal)
+                    <input
+                      type="number"
+                      value={form.carbCapGMeal}
+                      onChange={(e) => setForm({ ...form, carbCapGMeal: e.target.value })}
+                      placeholder="e.g. 45 for DM"
+                    />
+                  </label>
+                </div>
                 <button type="submit" className="btn btn-primary">
                   Create / update prescription (new version)
                 </button>
@@ -308,6 +359,21 @@ export default function DoctorPortal() {
                         {d.result === 'yes' ? 'YES' : 'NO'} · {d.timeLabel}
                         {d.discrepancyReason ? ` · ${d.discrepancyReason}` : ''} · ticket{' '}
                         {d.ticketId}
+                      </li>
+                    ))
+                  )}
+                </ul>
+                <h3 style={{ marginTop: '1rem' }}>Plate intake (Server collect)</h3>
+                <ul className="history-list">
+                  {intakes.length === 0 ? (
+                    <li className="muted">
+                      None yet — Server logs All / ~¾ / ~½ / little / none when collecting the tray.
+                    </li>
+                  ) : (
+                    intakes.map((r) => (
+                      <li key={r.id}>
+                        {r.timeLabel}: {r.mealSlot} · ate {plateIntakeLabel(r.plateIntake)} ·{' '}
+                        {r.serverId}
                       </li>
                     ))
                   )}

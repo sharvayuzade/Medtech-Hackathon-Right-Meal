@@ -1,8 +1,9 @@
 import QRCode from 'qrcode'
 
-export function patientVerifyUrl(patientId) {
+/** Bedside QR uses random accessToken — not guessable patient ids like p-meera. */
+export function patientVerifyUrl(accessToken) {
   const base = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : ''
-  return `${base}#/verify/${patientId}`
+  return `${base}#/verify/${accessToken}`
 }
 
 export async function makeQrDataUrl(text, opts = {}) {

@@ -3,6 +3,89 @@
  * Copy lives in i18n; this file holds rule patches only.
  */
 
+/** Compact Duo-style quiz for PatientPortal prefs (English prompts). */
+export const PREF_DUO_QUESTIONS = [
+  {
+    id: 'veg_only',
+    prompt: 'Vegetarian meals only?',
+    hint: 'No meat, fish, or egg on your tray.',
+    icon: '🥗',
+  },
+  {
+    id: 'dairy',
+    prompt: 'OK with milk / curd / paneer?',
+    hint: 'Say No if dairy upsets you or you avoid it.',
+    icon: '🥛',
+  },
+  {
+    id: 'nuts',
+    prompt: 'Are nuts OK?',
+    hint: 'Say No for allergy or preference.',
+    icon: '🥜',
+  },
+  {
+    id: 'eggs',
+    prompt: 'Are eggs OK?',
+    hint: 'Skip if you avoid eggs (even if not fully veg).',
+    icon: '🍳',
+  },
+  {
+    id: 'onion_garlic',
+    prompt: 'OK with onion & garlic?',
+    hint: 'Say No for Jain-style / no onion-garlic trays.',
+    icon: '🧅',
+  },
+  {
+    id: 'soft',
+    prompt: 'Need soft, easy-to-chew food?',
+    hint: 'Gentle textures when swallowing is hard.',
+    icon: '🥣',
+  },
+  {
+    id: 'spicy',
+    prompt: 'Want spicy food?',
+    hint: 'Say No and we keep spice mild.',
+    icon: '🌶️',
+  },
+  {
+    id: 'warm_indian',
+    prompt: 'Prefer warm Indian comfort food?',
+    hint: 'Khichdi, idli, dal, rice…',
+    icon: '🍛',
+  },
+]
+
+/** Map Duo answers → vegetarian / dislikes / spice / notes for prefs form. */
+export function prefsFromDuoAnswers(answers = {}) {
+  let vegetarian = false
+  const dislikes = []
+  const noteBits = []
+  let spice = 'mild'
+
+  if (answers.veg_only === true) vegetarian = true
+  if (answers.dairy === false) dislikes.push('Dairy', 'Paneer')
+  if (answers.nuts === false) dislikes.push('Nuts')
+  if (answers.eggs === false) dislikes.push('Egg')
+  if (answers.onion_garlic === false) dislikes.push('Onion', 'Garlic')
+  if (answers.soft === true) noteBits.push('Prefer soft / easy-chew texture')
+  if (answers.spicy === false) {
+    spice = 'none'
+    noteBits.push('No spicy items')
+  } else if (answers.spicy === true) {
+    spice = 'medium'
+    noteBits.push('Spicy OK')
+  }
+  if (answers.warm_indian === true) noteBits.push('Prefer warm Indian comfort food')
+
+  const uniq = [...new Set(dislikes.map((d) => d.trim()).filter(Boolean))]
+  return {
+    vegetarian,
+    dislikes: vegetarian ? uniq.filter((d) => !/^(egg|fish|chicken|mutton)$/i.test(d)) : uniq,
+    spice,
+    notes: noteBits.join('; '),
+  }
+}
+
 export const PATIENT_QUESTIONS = [
   {
     id: 'veg_only',

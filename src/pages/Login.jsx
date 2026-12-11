@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
+import { DEMO_DISCLAIMER, ROADMAP_ITEMS } from '../data/roadmap'
 
 const ROLE_COPY = {
   doctor: { title: 'Clinical prescription', desc: 'Diet category + oral intake + route' },
@@ -41,6 +42,7 @@ export default function Login() {
 
       <aside className="login-panel">
         <h2>Sign in by role</h2>
+        <p className="demo-disclaimer">{DEMO_DISCLAIMER}</p>
         <p className="muted">One-click demo accounts</p>
         <div className="role-grid">
           {Object.values(ROLES).map((role) => {
@@ -79,6 +81,20 @@ export default function Login() {
           </div>
           {error ? <p className="form-error">{error}</p> : null}
         </form>
+
+        <details className="login-roadmap">
+          <summary>Product roadmap (auth, EHR, pilot…)</summary>
+          <ul>
+            {ROADMAP_ITEMS.map((item) => (
+              <li key={item.id}>
+                <strong>
+                  [{item.phase}] {item.title}
+                </strong>
+                <span className="muted tiny"> — {item.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </aside>
     </div>
   )

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { makeQrDataUrl, patientVerifyUrl } from '../utils/qr'
 
 /** Case-file / bedside QR — affixed to patient bed or chart; Server scans this. */
-export default function CaseFileQr({ patientId, patientName, ward, bed, hospitalId }) {
+export default function CaseFileQr({ patientId, accessToken, patientName, ward, bed, hospitalId, wristbandId }) {
   const [qr, setQr] = useState('')
-  const url = patientId ? patientVerifyUrl(patientId) : ''
+  const token = accessToken || ''
+  const url = token ? patientVerifyUrl(token) : ''
 
   useEffect(() => {
     if (!url) {
@@ -14,14 +15,14 @@ export default function CaseFileQr({ patientId, patientName, ward, bed, hospital
     makeQrDataUrl(url).then(setQr)
   }, [url])
 
-  if (!patientId) return null
+  if (!patientId || !token) return null
 
   return (
     <div className="casefile-qr panel">
       <h3>Case-file / bedside QR</h3>
       <p className="muted tiny">
-        Print or affix this on the patient&apos;s bed or case file. The ward <strong>Server scans</strong>{' '}
-        it to open the tray checklist — it is not shown on the Server trolley screen.
+        Print or affix on the bed / case file. Payload is a <strong>random access token</strong> (not
+        the internal patient id). Only a logged-in Server can open the tray.
       </p>
       <div className="casefile-qr-body">
         {qr ? <img src={qr} alt={`Case-file QR for ${patientName || patientId}`} /> : null}
@@ -30,7 +31,8 @@ export default function CaseFileQr({ patientId, patientName, ward, bed, hospital
           <p className="muted">
             {hospitalId} · {ward} Bed {bed}
           </p>
-          <p className="muted tiny">ID: {patientId}</p>
+          <p className="muted tiny">Wristband: {wristbandId || '—'}</p>
+          <p className="muted tiny">Token: {token.slice(0, 8)}…</p>
           <p className="casefile-url muted tiny">{url}</p>
         </div>
       </div>

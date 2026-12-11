@@ -16,6 +16,7 @@ export function useHospital() {
     approveMealPlan: hospitalStore.approveMealPlan,
     updateTicketStatus: hospitalStore.updateTicketStatus,
     requestSubstitution: hospitalStore.requestSubstitution,
+    resolveShortage: hospitalStore.resolveShortage,
     getDeliverableTicket: hospitalStore.getDeliverableTicket,
     canConfirmDelivery: hospitalStore.canConfirmDelivery,
     confirmDeliveryYes: hospitalStore.confirmDeliveryYes,

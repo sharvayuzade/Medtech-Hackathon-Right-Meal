@@ -329,6 +329,7 @@ function createHospitalStore() {
     },
     feedback: [],
     doctorNotes: {},
+    shortageRequests: [],
     notifications: [],
   }
 
@@ -635,16 +636,106 @@ function createHospitalStore() {
       emit()
     },
 
-    requestSubstitution(ticketId, note) {
+    /**
+     * Kitchen reports ingredient shortage → dietitian notified; ticket flagged.
+     * payload: { ticketId, foodId?, note }
+     */
+    requestSubstitution(ticketId, noteOrPayload = '') {
+      const payload =
+        typeof noteOrPayload === 'string'
+          ? { note: noteOrPayload }
+          : noteOrPayload || {}
       const t = state.kitchenTickets.find((x) => x.id === ticketId)
-      if (!t) return
+      if (!t) return { error: 'Ticket not found' }
+      if (t.superseded) return { error: 'Ticket superseded' }
+      if (t.prepStatus === 'delivered') return { error: 'Already delivered' }
+
+      const foodId = payload.foodId || null
+      const foodName = foodId ? getFood(foodId)?.name || foodId : null
+      const note =
+        payload.note ||
+        (foodName
+          ? `${foodName} unavailable — need dietitian alternative`
+          : 'Ingredient unavailable — need alternative')
+
+      const req = {
+        id: uid('sh'),
+        ticketId,
+        patientId: t.patientId,
+        patientName: t.patientName,
+        ward: t.ward,
+        bed: t.bed,
+        mealSlot: t.mealSlot,
+        mealDate: t.mealDate,
+        foodId,
+        foodName,
+        note,
+        status: 'open',
+        at: nowIso(),
+        timeLabel: timeLabel(),
+      }
+
+      state = {
+        ...state,
+        shortageRequests: [req, ...state.shortageRequests],
+        kitchenTickets: state.kitchenTickets.map((x) =>
+          x.id === ticketId
+            ? {
+                ...x,
+                shortageRequested: true,
+                shortageNote: note,
+                // Hold at preparing so Server cannot YES until revised / cleared
+                prepStatus:
+                  x.prepStatus === 'prepared' || x.prepStatus === 'handed'
+                    ? 'preparing'
+                    : x.prepStatus === 'pending'
+                      ? 'preparing'
+                      : x.prepStatus,
+              }
+            : x,
+        ),
+      }
+
       notify(
         ['dietitian'],
         'substitution',
-        `Kitchen shortage on ticket ${ticketId}: ${note}`,
-        { ticketId, patientId: t.patientId },
+        `Shortage: ${t.patientName} (Bed ${t.bed}) · ${foodName || 'item'} — ${note}`,
+        { ticketId, patientId: t.patientId, shortageId: req.id, foodId },
+      )
+      notify(
+        ['kitchen'],
+        'substitution',
+        `Shortage logged for ${t.patientName} — dietitian notified (simulated)`,
+        { ticketId, shortageId: req.id },
       )
       emit()
+      return { request: req }
+    },
+
+    resolveShortage(shortageId, resolutionNote = 'Substitution approved') {
+      const req = state.shortageRequests.find((r) => r.id === shortageId)
+      if (!req) return { error: 'Shortage not found' }
+      state = {
+        ...state,
+        shortageRequests: state.shortageRequests.map((r) =>
+          r.id === shortageId
+            ? { ...r, status: 'resolved', resolutionNote, resolvedAt: nowIso() }
+            : r,
+        ),
+        kitchenTickets: state.kitchenTickets.map((t) =>
+          t.id === req.ticketId
+            ? { ...t, shortageRequested: false, shortageNote: null }
+            : t,
+        ),
+      }
+      notify(
+        ['kitchen'],
+        'substitution',
+        `Shortage resolved for ${req.patientName}: ${resolutionNote}`,
+        { ticketId: req.ticketId, shortageId },
+      )
+      emit()
+      return { ok: true }
     },
 
     /**

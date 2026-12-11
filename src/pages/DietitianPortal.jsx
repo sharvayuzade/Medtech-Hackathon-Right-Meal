@@ -28,8 +28,10 @@ export default function DietitianPortal() {
     feedback,
     patientPrefs,
     notifications,
+    shortageRequests,
     saveMealPlanDraft,
     approveMealPlan,
+    resolveShortage,
     getActivePrescription,
     todayStr,
   } = useHospital()
@@ -167,6 +169,43 @@ export default function DietitianPortal() {
           {inbox.length === 0 ? (
             <p className="muted">Waiting for doctor Rx…</p>
           ) : null}
+
+          <h3 style={{ marginTop: '1rem' }}>Kitchen shortages</h3>
+          <ul className="history-list">
+            {(shortageRequests || []).filter((r) => r.status === 'open').length === 0 ? (
+              <li className="muted">No open shortages</li>
+            ) : (
+              (shortageRequests || [])
+                .filter((r) => r.status === 'open')
+                .map((r) => (
+                  <li key={r.id}>
+                    <strong>
+                      {r.patientName} · {r.foodName || 'item'}
+                    </strong>
+                    <br />
+                    <span className="muted tiny">{r.note}</span>
+                    <br />
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      style={{ marginTop: '0.35rem' }}
+                      onClick={() => {
+                        resolveShortage(
+                          r.id,
+                          `OK to substitute ${r.foodName || 'item'} — revise tray if needed`,
+                        )
+                        setPatientId(r.patientId)
+                        setStatus(
+                          `Shortage resolved for ${r.patientName}. Update & re-approve meal if needed.`,
+                        )
+                      }}
+                    >
+                      Resolve → revise meal
+                    </button>
+                  </li>
+                ))
+            )}
+          </ul>
 
           <h3 style={{ marginTop: '1rem' }}>Recent alerts</h3>
           <ul className="history-list">

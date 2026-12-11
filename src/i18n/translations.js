@@ -248,6 +248,9 @@ const en = {
   doctor_no_rx: 'No active Rx',
   doctor_rx_history: 'Rx history',
   doctor_delivery: 'Delivery confirmations',
+  doctor_patient_feedback: 'Patient happiness & feedback',
+  doctor_patient_feedback_empty:
+    'None yet — appears after the patient rates a delivered tray.',
   doctor_plate_intake: 'Plate intake (Server collect)',
   doctor_diet_category: 'Diet category',
   doctor_oral: 'Oral intake status',
@@ -517,6 +520,9 @@ const hi = {
   doctor_no_rx: 'कोई सक्रिय Rx नहीं',
   doctor_rx_history: 'Rx इतिहास',
   doctor_delivery: 'डिलीवरी पुष्टि',
+  doctor_patient_feedback: 'मरीज़ खुशी और प्रतिक्रिया',
+  doctor_patient_feedback_empty:
+    'अभी नहीं — डिलीवर ट्रे रेट करने पर दिखेगा।',
   doctor_plate_intake: 'प्लेट सेवन (सर्वर कलेक्ट)',
   doctor_diet_category: 'आहार श्रेणी',
   doctor_oral: 'मौखिक सेवन स्थिति',
@@ -785,6 +791,9 @@ const mr = {
   doctor_no_rx: 'सक्रिय Rx नाही',
   doctor_rx_history: 'Rx इतिहास',
   doctor_delivery: 'डिलिव्हरी पुष्टी',
+  doctor_patient_feedback: 'रुग्ण आनंद आणि अभिप्राय',
+  doctor_patient_feedback_empty:
+    'अजून नाही — रुग्णाने डिलिव्हर ट्रे रेट केल्यावर दिसेल.',
   doctor_plate_intake: 'प्लेट सेवन (सर्व्हर कलेक्ट)',
   doctor_diet_category: 'आहार श्रेणी',
   doctor_oral: 'मौखिक सेवन स्थिती',

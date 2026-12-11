@@ -3428,6 +3428,26 @@
   margin: 0.15rem 0 0;
 }
 
+.doctor-feedback-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.doctor-happy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(196, 163, 90, 0.16);
+  border: 1px solid rgba(196, 163, 90, 0.35);
+  color: #7a6528;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
 .patient-stars {
   display: flex;
   gap: 0.25rem;

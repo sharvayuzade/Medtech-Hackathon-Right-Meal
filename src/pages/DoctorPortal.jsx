@@ -31,6 +31,7 @@ export default function DoctorPortal() {
     kitchenTickets,
     doctorNotes,
     patientPrefs,
+    feedback,
     createPrescription,
     getActivePrescription,
     setDoctorNotes,
@@ -61,7 +62,17 @@ export default function DoctorPortal() {
   const history = prescriptions.filter((p) => p.patientId === patient?.id)
   const deliveries = deliveryAttempts.filter((d) => d.patientId === patient?.id)
   const intakes = (trayIntakes || []).filter((r) => r.patientId === patient?.id)
+  const patientFeedback = (feedback || []).filter((f) => f.patientId === patient?.id)
   const notes = doctorNotes[patient?.id] || { rxHistoryNote: '', deliveryNote: '' }
+
+  const happinessEmoji = (n) => {
+    if (n >= 5) return '🤩'
+    if (n >= 4) return '😊'
+    if (n >= 3) return '🙂'
+    if (n >= 2) return '😐'
+    if (n >= 1) return '😔'
+    return '—'
+  }
   const prefs = patientPrefs[patient?.id] || {}
   const prefLines = prefsBannerLinesLocalized(prefs, t)
   const openTickets = kitchenTickets.filter(
@@ -418,6 +429,27 @@ export default function DoctorPortal() {
                     ))
                   )}
                 </ul>
+
+                <h3 style={{ marginTop: '1rem' }}>{t('doctor_patient_feedback')}</h3>
+                <ul className="history-list">
+                  {patientFeedback.length === 0 ? (
+                    <li className="muted">{t('doctor_patient_feedback_empty')}</li>
+                  ) : (
+                    patientFeedback.map((f) => (
+                      <li key={f.id} className="doctor-feedback-row">
+                        <span className="doctor-happy-pill" title={t('patient_happiness')}>
+                          <span aria-hidden="true">{happinessEmoji(f.happiness)}</span>
+                          {t('patient_happiness')}: {f.happiness != null ? `${f.happiness}/5` : '—'}
+                        </span>
+                        <span>
+                          {f.timeLabel}: taste {f.rating}/5 · spice {f.spice} · fullness {f.intake}
+                          {f.comment ? ` · “${f.comment}”` : ''}
+                        </span>
+                      </li>
+                    ))
+                  )}
+                </ul>
+
                 <label>
                   Editable delivery follow-up
                   <textarea

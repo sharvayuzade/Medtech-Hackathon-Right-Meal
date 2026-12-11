@@ -1215,7 +1215,7 @@ function createHospitalStore() {
       }
       state = { ...state, feedback: [fb, ...state.feedback] }
       notify(
-        ['dietitian'],
+        ['dietitian', 'doctor'],
         'feedback',
         `Meal feedback from patient ${payload.patientId}: happy ${payload.happiness ?? '—'}/5 · fullness ${payload.intake}`,
         { patientId: payload.patientId, ticketId: payload.ticketId, feedbackId: fb.id },

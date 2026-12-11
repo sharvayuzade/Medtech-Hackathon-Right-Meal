@@ -413,7 +413,7 @@ export default function DietitianPortal() {
 
       <div className="dash-grid">
         <aside className="panel">
-          <h3>Active prescriptions</h3>
+          <h3>{t('dietitian_active_rx')}</h3>
           <ul className="patient-list">
             {inbox.map((p) => {
               const pt = patients.find((x) => x.id === p.patientId)
@@ -440,7 +440,7 @@ export default function DietitianPortal() {
           <h3 style={{ marginTop: '1rem' }}>Kitchen shortages</h3>
           <ul className="history-list">
             {(shortageRequests || []).filter((r) => r.status === 'open').length === 0 ? (
-              <li className="muted">No open shortages</li>
+              <li className="muted">{t('dietitian_no_shortages')}</li>
             ) : (
               (shortageRequests || [])
                 .filter((r) => r.status === 'open')
@@ -474,7 +474,7 @@ export default function DietitianPortal() {
             )}
           </ul>
 
-          <h3 style={{ marginTop: '1rem' }}>Recent alerts</h3>
+          <h3 style={{ marginTop: '1rem' }}>{t('dietitian_alerts')}</h3>
           <ul className="history-list">
             {myNotifs.map((n) => (
               <li key={n.id}>
@@ -486,7 +486,7 @@ export default function DietitianPortal() {
 
         <div className="panel main-panel">
           {!rx || !patient ? (
-            <p className="muted">Select a patient with an active prescription.</p>
+            <p className="muted">{t('dietitian_select')}</p>
           ) : (
             <>
               <div className="patient-banner">
@@ -529,7 +529,7 @@ export default function DietitianPortal() {
 
               {prefLines.length ? (
                 <div className="pref-banner pref-banner-active">
-                  <strong>Patient preferences — applied to this tray</strong>
+                  <strong>{t('dietitian_prefs_applied')}</strong>
                   <div className="pref-chip-row">
                     {prefLines.map((line) => (
                       <span key={line} className="pref-signal-chip">
@@ -559,7 +559,7 @@ export default function DietitianPortal() {
                   </button>
                 </div>
               ) : (
-                <p className="muted tiny">No patient prefs yet — waiting on bedside check-in.</p>
+                <p className="muted tiny">{t('dietitian_no_prefs')}</p>
               )}
 
               <WeightTrendChart
@@ -601,7 +601,7 @@ export default function DietitianPortal() {
                 <>
                   <div className="field-row">
                     <label>
-                      Meal slot
+                      {t('dietitian_meal_slot')}
                       <select value={mealSlot} onChange={(e) => setMealSlot(e.target.value)}>
                         {MEAL_SLOTS.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -611,7 +611,7 @@ export default function DietitianPortal() {
                       </select>
                     </label>
                     <label>
-                      Spice
+                      {t('dietitian_spice')}
                       <select value={spiceLevel} onChange={(e) => setSpiceLevel(e.target.value)}>
                         <option value="none">None</option>
                         <option value="mild">Mild</option>
@@ -621,7 +621,7 @@ export default function DietitianPortal() {
                   </div>
                   <div className="field-row">
                     <label>
-                      kcal target
+                      {t('dietitian_kcal')}
                       <input
                         type="number"
                         value={kcalTarget}
@@ -629,7 +629,7 @@ export default function DietitianPortal() {
                       />
                     </label>
                     <label>
-                      Protein target (g)
+                      {t('dietitian_protein')}
                       <input
                         type="number"
                         value={proteinTarget}
@@ -639,7 +639,7 @@ export default function DietitianPortal() {
                   </div>
 
                   <label>
-                    Prep notes
+                    {t('dietitian_prep_notes')}
                     <input value={prepNotes} onChange={(e) => setPrepNotes(e.target.value)} />
                   </label>
 
@@ -1007,7 +1007,7 @@ export default function DietitianPortal() {
                 </>
               )}
 
-              <h3>Discharge · home diet</h3>
+              <h3>{t('dietitian_discharge')}</h3>
               <p className="muted tiny">
                 Issues a take-home sheet: doctor recommendations (low salt, high protein, …) + your
                 meal pattern. Patient app switches to “My home diet”.
@@ -1058,7 +1058,7 @@ export default function DietitianPortal() {
                 )}
               </ul>
 
-              <h3>Server plate intake</h3>
+              <h3>{t('dietitian_plate')}</h3>
               <ul className="history-list">
                 {patientTrayIntakes.length === 0 ? (
                   <li className="muted">
@@ -1073,7 +1073,7 @@ export default function DietitianPortal() {
                 )}
               </ul>
 
-              <h3>Patient feedback inbox</h3>
+              <h3>{t('dietitian_feedback')}</h3>
               <ul className="history-list">
                 {patientFeedback.length === 0 ? (
                   <li className="muted">No feedback yet</li>
@@ -1087,7 +1087,7 @@ export default function DietitianPortal() {
                 )}
               </ul>
 
-              <h3>Approved plans</h3>
+              <h3>{t('dietitian_approved')}</h3>
               <ul className="history-list">
                 {mealPlans
                   .filter((m) => m.patientId === patientId && m.status === 'approved')

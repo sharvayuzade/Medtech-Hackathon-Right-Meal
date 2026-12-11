@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DICTS, LANGS, interpolate } from './translations'
 
 const STORAGE_KEY = 'nutrix_lang'
@@ -47,22 +47,83 @@ export function useI18n() {
   return ctx
 }
 
+/** Shows only the active language; opens a dropdown for EN / HI / MR. */
 export function LanguageToggle({ compact = false }) {
   const { lang, langs, setLang, t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef(null)
+  const menuId = useId()
+  const current = langs.find((l) => l.id === lang) || langs[0]
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onPointer = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
   return (
-    <div className={`lang-toggle ${compact ? 'compact' : ''}`} role="group" aria-label={t('language')}>
-      {langs.map((l) => (
-        <button
-          key={l.id}
-          type="button"
-          className={`lang-btn ${lang === l.id ? 'active' : ''}`}
-          onClick={() => setLang(l.id)}
-          title={l.name}
-        >
-          {l.label}
-        </button>
-      ))}
+    <div
+      className={`lang-switcher${compact ? ' compact' : ''}${open ? ' is-open' : ''}`}
+      ref={rootRef}
+    >
+      <button
+        type="button"
+        className="lang-switcher-trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={t('language')}
+        title={current?.name}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="lang-switcher-code">{current?.label}</span>
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+          <path
+            d="M7 10l5 5 5-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+
+      {open ? (
+        <div className="lang-switcher-menu" id={menuId} role="menu">
+          <p className="lang-switcher-hint">{t('language')}</p>
+          {langs.map((l) => {
+            const active = lang === l.id
+            return (
+              <button
+                key={l.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                className={`lang-switcher-item${active ? ' is-active' : ''}`}
+                onClick={() => {
+                  setLang(l.id)
+                  setOpen(false)
+                }}
+              >
+                <span className="lang-switcher-item-code">{l.label}</span>
+                <span className="lang-switcher-item-name">{l.name}</span>
+                {active ? <span className="lang-switcher-now">{t('now')}</span> : null}
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
     </div>
   )
 }

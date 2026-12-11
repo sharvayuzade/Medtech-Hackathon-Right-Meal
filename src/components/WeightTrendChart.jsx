@@ -4,6 +4,7 @@ import {
   normalizeWeightHistory,
   summarizeWeightTrend,
 } from '../data/weightTrend'
+import { useI18n } from '../i18n/I18nContext'
 
 export default function WeightTrendChart({
   patient,
@@ -11,6 +12,7 @@ export default function WeightTrendChart({
   showRecord = false,
   onApplyTargets,
 }) {
+  const { t } = useI18n()
   const history = useMemo(() => normalizeWeightHistory(patient), [patient])
   const summary = useMemo(
     () => summarizeWeightTrend(history, patient?.heightCm),
@@ -50,10 +52,10 @@ export default function WeightTrendChart({
         : 'weight-dir-flat'
 
   return (
-    <section className="weight-trend-card" aria-label="Patient weight trend">
+    <section className="weight-trend-card" aria-label={t('weight_trend')}>
       <header className="weight-trend-head">
         <div>
-          <p className="eyebrow">Weight trend</p>
+          <p className="eyebrow">{t('weight_trend')}</p>
           <h3>
             {summary.latestKg != null ? `${summary.latestKg} kg` : '—'}
             {summary.bmi != null ? <span className="weight-bmi">BMI {summary.bmi}</span> : null}
@@ -122,15 +124,15 @@ export default function WeightTrendChart({
         ) : null}
       </svg>
 
-      <p className="weight-tip">{summary.tip}</p>
+      <p className="weight-tip">{t(summary.tipKey || 'weight_tip_flat', summary.tipVars)}</p>
 
       <div className="weight-suggest-row">
         <div className="weight-suggest-chip">
-          <span>Suggested kcal</span>
+          <span>{t('weight_suggested_kcal')}</span>
           <strong>{summary.suggestedKcal}</strong>
         </div>
         <div className="weight-suggest-chip">
-          <span>Protein</span>
+          <span>{t('weight_protein')}</span>
           <strong>{summary.suggestedProteinG} g</strong>
         </div>
         {typeof onApplyTargets === 'function' ? (
@@ -144,7 +146,7 @@ export default function WeightTrendChart({
               })
             }
           >
-            Apply to targets
+            {t('weight_apply')}
           </button>
         ) : null}
       </div>
@@ -161,7 +163,7 @@ export default function WeightTrendChart({
           }}
         >
           <label>
-            Log today’s weight (kg)
+            {t('weight_log')}
             <input
               type="number"
               step="0.1"
@@ -172,7 +174,7 @@ export default function WeightTrendChart({
             />
           </label>
           <button type="submit" className="btn btn-primary btn-sm">
-            Record
+            {t('weight_record')}
           </button>
         </form>
       ) : null}

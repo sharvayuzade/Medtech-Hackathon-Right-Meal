@@ -54,7 +54,8 @@ export function summarizeWeightTrend(history = [], heightCm) {
       bmi: null,
       suggestedKcal: 1600,
       suggestedProteinG: 60,
-      tip: 'No weight readings yet.',
+      tipKey: 'weight_tip_none',
+      tipVars: {},
     }
   }
   const first = pts[0]
@@ -75,14 +76,14 @@ export function summarizeWeightTrend(history = [], heightCm) {
   const suggestedKcal = Math.round((last.kg * perKg) / 50) * 50
   const suggestedProteinG = Math.round(last.kg * (bmi != null && bmi < 18.5 ? 1.4 : 1.1))
 
-  let tip = 'Weight stable — hold calorie target near maintenance.'
+  let tipKey = 'weight_tip_flat'
+  let tipVars = {}
   if (direction === 'down') {
-    tip = `Down ${Math.abs(deltaKg)} kg over series — consider raising kcal / protein to protect lean mass.`
+    tipKey = 'weight_tip_down'
+    tipVars = { delta: Math.abs(deltaKg) }
   } else if (direction === 'up') {
-    tip =
-      bmi != null && bmi >= 27
-        ? `Up ${deltaKg} kg — tighten calories if clinically appropriate.`
-        : `Up ${deltaKg} kg — review fluid / intake; may still need recovery calories.`
+    tipKey = bmi != null && bmi >= 27 ? 'weight_tip_up_tight' : 'weight_tip_up'
+    tipVars = { delta: deltaKg }
   }
 
   return {
@@ -93,7 +94,8 @@ export function summarizeWeightTrend(history = [], heightCm) {
     bmi,
     suggestedKcal: Math.min(2800, Math.max(1000, suggestedKcal)),
     suggestedProteinG: Math.min(140, Math.max(40, suggestedProteinG)),
-    tip,
+    tipKey,
+    tipVars,
     firstDate: first.date,
     lastDate: last.date,
   }

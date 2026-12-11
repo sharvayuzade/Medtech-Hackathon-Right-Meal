@@ -132,7 +132,7 @@ export default function KitchenPortal() {
 
       {acceptedDishNotes.length ? (
         <div className="panel" style={{ marginBottom: '1rem' }}>
-          <h3>Dietitian-approved dish swaps</h3>
+          <h3>{tr('kitchen_swaps')}</h3>
           <ul className="history-list">
             {acceptedDishNotes.slice(0, 5).map((r) => (
               <li key={r.id}>
@@ -159,7 +159,7 @@ export default function KitchenPortal() {
 
       {fulfillQueue.length ? (
         <div className="panel kot-fulfill-queue" style={{ marginBottom: '1rem' }}>
-          <h3>Server reported incomplete — fulfill these</h3>
+          <h3>{tr('kitchen_fulfill')}</h3>
           <ul className="history-list">
             {fulfillQueue.map((t) => (
               <li key={t.id}>
@@ -186,7 +186,7 @@ export default function KitchenPortal() {
 
       <div className="kot-grid">
         {active.length === 0 ? (
-          <p className="muted">No active tickets — wait for dietitian approval.</p>
+          <p className="muted">{tr('kitchen_no_tickets')}</p>
         ) : (
           active.map((t) => {
             const nxt = next(t.prepStatus)

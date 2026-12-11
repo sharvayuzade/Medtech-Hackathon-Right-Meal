@@ -181,7 +181,7 @@ export default function ServerPortal({ initialPatientId }) {
             QR uses random tokens (not p-meera). Demo bed list below is for hackathon only.
           </p>
 
-          <h3 className="panel-subhead">Beds on this round</h3>
+          <h3 className="panel-subhead">{t('server_beds')}</h3>
           <ul className="trolley-list">
             {patients.map((p) => (
               <li key={p.id}>
@@ -205,7 +205,7 @@ export default function ServerPortal({ initialPatientId }) {
         <div className="panel main-panel">
           {!patient ? (
             <div className="scan-empty">
-              <h2>Waiting for scan</h2>
+              <h2>{t('server_waiting')}</h2>
               <p className="muted">
                 Scan the QR on the patient&apos;s bed or case file to open their meal checklist.
               </p>
@@ -221,7 +221,7 @@ export default function ServerPortal({ initialPatientId }) {
                   Active Rx v{rx.version}: {rx.dietCategory} · oral={rx.oralIntakeStatus}
                 </p>
               ) : (
-                <p className="alert-lock">No active prescription</p>
+                <p className="alert-lock">{t('server_no_rx')}</p>
               )}
 
               {ticket ? (
@@ -360,7 +360,7 @@ export default function ServerPortal({ initialPatientId }) {
 
               {msg ? <p className="comorbidity">{msg}</p> : null}
 
-              <h3>Ready / handed tickets</h3>
+              <h3>{t('server_ready')}</h3>
               <ul className="history-list">
                 {kitchenTickets
                   .filter((t) => !t.superseded && ['prepared', 'handed'].includes(t.prepStatus))
@@ -377,7 +377,7 @@ export default function ServerPortal({ initialPatientId }) {
                   ))}
               </ul>
 
-              <h3>Awaiting tray collect</h3>
+              <h3>{t('server_await_collect')}</h3>
               <ul className="history-list">
                 {kitchenTickets
                   .filter(
@@ -399,7 +399,7 @@ export default function ServerPortal({ initialPatientId }) {
 
               {recentIntakes.length ? (
                 <>
-                  <h3>Recent plate intake</h3>
+                  <h3>{t('server_recent_intake')}</h3>
                   <ul className="history-list">
                     {recentIntakes.map((r) => (
                       <li key={r.id}>

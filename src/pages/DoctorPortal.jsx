@@ -169,7 +169,7 @@ export default function DoctorPortal() {
                     Active Rx v{active.version}: {active.dietCategory} / oral={active.oralIntakeStatus}
                   </span>
                 ) : (
-                  <span className="status-pill">No active Rx</span>
+                  <span className="status-pill">{t('doctor_no_rx')}</span>
                 )}
               </div>
 
@@ -211,7 +211,7 @@ export default function DoctorPortal() {
               <form className="rx-form" onSubmit={submit}>
                 <div className="field-row">
                   <label>
-                    Diet category
+                    {t('doctor_diet_category')}
                     <select
                       value={form.dietCategory}
                       onChange={(e) => setForm({ ...form, dietCategory: e.target.value })}
@@ -224,7 +224,7 @@ export default function DoctorPortal() {
                     </select>
                   </label>
                   <label>
-                    Oral intake status
+                    {t('doctor_oral')}
                     <select
                       value={form.oralIntakeStatus}
                       onChange={(e) => setForm({ ...form, oralIntakeStatus: e.target.value })}
@@ -336,7 +336,7 @@ export default function DoctorPortal() {
               </form>
 
               <div className="editable-block">
-                <h3>Rx history</h3>
+                <h3>{t('doctor_rx_history')}</h3>
                 <p className="muted tiny">
                   Tap a version to load it into the form above, edit, then create a new version.
                   History is never overwritten.
@@ -377,7 +377,7 @@ export default function DoctorPortal() {
               </div>
 
               <div className="editable-block">
-                <h3>Delivery confirmations</h3>
+                <h3>{t('doctor_delivery')}</h3>
                 <ul className="history-list">
                   {deliveries.length === 0 ? (
                     <li className="muted">None yet — appear after Server YES/NO.</li>
@@ -391,7 +391,7 @@ export default function DoctorPortal() {
                     ))
                   )}
                 </ul>
-                <h3 style={{ marginTop: '1rem' }}>Plate intake (Server collect)</h3>
+                <h3 style={{ marginTop: '1rem' }}>{t('doctor_plate_intake')}</h3>
                 <ul className="history-list">
                   {intakes.length === 0 ? (
                     <li className="muted">

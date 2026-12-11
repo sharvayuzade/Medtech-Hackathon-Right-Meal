@@ -349,7 +349,7 @@ export default function PatientPortal() {
     <div className="patient-meal-hero">
       <div className="patient-meal-identity">
         <label className="patient-meal-switcher">
-          <span>Demo: who am I?</span>
+          <span>{t('patient_who')}</span>
           <select value={activeId} onChange={(e) => setPatientId(e.target.value)}>
             {admitted.length ? (
               <optgroup label="In hospital">
@@ -404,7 +404,7 @@ export default function PatientPortal() {
         <div className="patient-meal-stats" aria-label="Home diet">
           <div>
             <strong>Home</strong>
-            <span>Diet plan</span>
+            <span>{t('patient_diet_plan')}</span>
           </div>
         </div>
       )}
@@ -571,8 +571,8 @@ export default function PatientPortal() {
           </div>
 
           <header className="patient-meal-panel-head prefs-head">
-            <p className="prefs-kicker">Step 1 · Tell the kitchen your vibe</p>
-            <h3>Build your tray taste</h3>
+            <p className="prefs-kicker">{t('patient_prefs_kicker')}</p>
+            <h3>{t('patient_prefs_title')}</h3>
             <p>
               Play a quick Yes / No round, then nudge the chips. Your dietitian sees this before
               locking the meal.
@@ -580,7 +580,7 @@ export default function PatientPortal() {
           </header>
 
           <div className="prefs-live-tray" aria-live="polite">
-            <span className="prefs-live-label">Live tray signals</span>
+            <span className="prefs-live-label">{t('patient_live_signals')}</span>
             <div className="prefs-live-tags">
               <span className={`prefs-live-tag ${vegetarian ? 'on' : ''}`}>
                 {vegetarian ? 'Vegetarian' : 'Mixed diet'}
@@ -603,7 +603,7 @@ export default function PatientPortal() {
                 <div className="prefs-ready-ring" aria-hidden="true">
                   <span className="prefs-ready-glyph">?</span>
                 </div>
-                <h4>Taste check-in</h4>
+                <h4>{t('patient_taste_checkin')}</h4>
                 <p className="muted tiny">
                   {PREF_DUO_QUESTIONS.length} taps · builds veg, skips & notes automatically
                 </p>
@@ -685,7 +685,7 @@ export default function PatientPortal() {
           </div>
 
           <form className="patient-meal-form prefs-form-card" onSubmit={savePrefs}>
-            <p className="prefs-form-label">Fine-tune</p>
+            <p className="prefs-form-label">{t('patient_finetune')}</p>
             <button
               type="button"
               className={`patient-toggle prefs-veg-toggle ${vegetarian ? 'on' : ''}`}
@@ -694,7 +694,7 @@ export default function PatientPortal() {
             >
               <span className="patient-toggle-dot" />
               <span className="prefs-veg-copy">
-                <strong>Vegetarian meals only</strong>
+                <strong>{t('patient_veg_only')}</strong>
                 <em>{vegetarian ? 'Plant-forward tray' : 'Meat / egg / fish allowed'}</em>
               </span>
             </button>
@@ -731,7 +731,7 @@ export default function PatientPortal() {
             </div>
 
             <label className="patient-field">
-              <span className="patient-field-label">Anything else for the dietitian?</span>
+              <span className="patient-field-label">{t('patient_notes_label')}</span>
               <textarea
                 rows={2}
                 value={notes}
@@ -751,7 +751,7 @@ export default function PatientPortal() {
       {step === 'crave' ? (
         <div className="panel patient-meal-panel">
           <header className="patient-meal-panel-head">
-            <h3>Request from approved-style options</h3>
+            <h3>{t('patient_crave_title')}</h3>
             <p>
               Patients do not free-order the kitchen. Type a craving (e.g. “I want paneer today”);
               we show 4–5 dishes; the <strong>dietitian must approve</strong> before kitchen
@@ -873,8 +873,8 @@ export default function PatientPortal() {
       {step === 'upcoming' ? (
         <div className="panel patient-meal-panel">
           <header className="patient-meal-panel-head">
-            <h3>Approved upcoming trays</h3>
-            <p>What the dietitian has locked for you next.</p>
+            <h3>{t('patient_upcoming_title')}</h3>
+            <p>{t('patient_upcoming_sub')}</p>
           </header>
           {upcoming.length === 0 ? (
             <p className="patient-meal-empty">No approved meals yet — check back after the dietitian plan.</p>
@@ -902,8 +902,8 @@ export default function PatientPortal() {
       {step === 'rate' ? (
         <div className="panel patient-meal-panel">
           <header className="patient-meal-panel-head">
-            <h3>How was your meal?</h3>
-            <p>After the tray is delivered and marked YES by the server.</p>
+            <h3>{t('patient_rate_title')}</h3>
+            <p>{t('patient_rate_sub')}</p>
           </header>
           <form className="patient-meal-form" onSubmit={sendFeedback}>
             <div className="patient-field">
@@ -922,7 +922,7 @@ export default function PatientPortal() {
                       <strong>
                         {t.mealSlot} · {t.mealDate}
                       </strong>
-                      <span>Delivered</span>
+                      <span>{t('patient_delivered')}</span>
                     </button>
                   ))}
                 </div>
@@ -930,7 +930,7 @@ export default function PatientPortal() {
             </div>
 
             <div className="patient-field">
-              <span className="patient-field-label">Taste rating</span>
+              <span className="patient-field-label">{t('patient_taste_rating')}</span>
               <div className="patient-stars" role="group" aria-label="Rating 1 to 5">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
@@ -947,7 +947,7 @@ export default function PatientPortal() {
             </div>
 
             <div className="patient-field">
-              <span className="patient-field-label">Spice level</span>
+              <span className="patient-field-label">{t('patient_spice_level')}</span>
               <div className="chip-row">
                 {SPICE_OPTS.map((o) => (
                   <button
@@ -963,7 +963,7 @@ export default function PatientPortal() {
             </div>
 
             <div className="patient-field">
-              <span className="patient-field-label">How full do you feel?</span>
+              <span className="patient-field-label">{t('patient_fullness')}</span>
               <div className="patient-intake">
                 {INTAKE_OPTS.map((o) => (
                   <button
@@ -980,7 +980,7 @@ export default function PatientPortal() {
             </div>
 
             <label className="patient-field">
-              <span className="patient-field-label">Optional comment</span>
+              <span className="patient-field-label">{t('patient_comment')}</span>
               <input
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}

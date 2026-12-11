@@ -101,7 +101,7 @@ export default function Login() {
               Nu<span>trix</span>
             </span>
           </div>
-          <p className="login-tagline">Fuel to heal</p>
+          <p className="brand-tagline login-brand-tagline">Fuel to heal</p>
           <p className="login-eyebrow">Ward nutrition loop</p>
           <h1>
             The right tray

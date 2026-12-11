@@ -1758,13 +1758,9 @@
   color: var(--vital-400);
 }
 
-.login-tagline {
+.login-brand-tagline {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(232, 244, 242, 0.78);
+  color: rgba(232, 244, 242, 0.72);
   animation: login-rise 0.5s ease 0.02s both;
 }
 

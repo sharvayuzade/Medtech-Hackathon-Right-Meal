@@ -11,6 +11,7 @@ export function useHospital() {
     addPatient: hospitalStore.addPatient,
     createPrescription: hospitalStore.createPrescription,
     setPatientPrefs: hospitalStore.setPatientPrefs,
+    setDoctorNotes: hospitalStore.setDoctorNotes,
     saveMealPlanDraft: hospitalStore.saveMealPlanDraft,
     approveMealPlan: hospitalStore.approveMealPlan,
     updateTicketStatus: hospitalStore.updateTicketStatus,

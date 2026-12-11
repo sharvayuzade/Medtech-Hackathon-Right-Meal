@@ -17,32 +17,51 @@ export default function DoctorPortal() {
     prescriptions,
     deliveryAttempts,
     kitchenTickets,
+    doctorNotes,
     createPrescription,
     getActivePrescription,
+    setDoctorNotes,
   } = useHospital()
 
   const [selectedId, setSelectedId] = useState('p-meera')
   const patient = patients.find((p) => p.id === selectedId) || patients[0]
 
-  const [form, setForm] = useState({
-    dietCategory: 'renal',
-    oralIntakeStatus: 'allowed',
-    feedingRoute: 'oral',
-    routeAuthorization: 'permitted',
-    texture: 'soft',
-    clinicalNotes: 'CKD-appropriate diet; monitor K+',
-    npoScope: '',
+  const formFromRx = (rx, fallbackPatient) => ({
+    dietCategory: rx?.dietCategory || 'normal',
+    oralIntakeStatus: rx?.oralIntakeStatus || 'allowed',
+    feedingRoute: rx?.feedingRoute || 'oral',
+    routeAuthorization: rx?.routeAuthorization || 'permitted',
+    texture: rx?.texture || 'regular',
+    clinicalNotes: rx?.clinicalNotes || fallbackPatient?.notes || '',
+    npoScope: rx?.npoScope || '',
+  })
+
+  const [form, setForm] = useState(() => {
+    const p = patients.find((x) => x.id === 'p-meera') || patients[0]
+    return formFromRx(null, p)
   })
   const [msg, setMsg] = useState('')
 
   const active = patient ? getActivePrescription(patient.id) : null
   const history = prescriptions.filter((p) => p.patientId === patient?.id)
-  const deliveries = deliveryAttempts.filter(
-    (d) => d.patientId === patient?.id && d.result === 'yes',
-  )
+  const deliveries = deliveryAttempts.filter((d) => d.patientId === patient?.id)
+  const notes = doctorNotes[patient?.id] || { rxHistoryNote: '', deliveryNote: '' }
   const openTickets = kitchenTickets.filter((t) => !t.superseded && t.prepStatus !== 'delivered')
   const yesToday = deliveryAttempts.filter((d) => d.result === 'yes').length
   const noToday = deliveryAttempts.filter((d) => d.result === 'no').length
+
+  const selectPatient = (id) => {
+    const next = patients.find((p) => p.id === id) || patients[0]
+    const rx = next ? getActivePrescription(next.id) : null
+    setSelectedId(id)
+    setForm(formFromRx(rx, next))
+    setMsg('')
+  }
+
+  const loadRxIntoForm = (rx) => {
+    setForm(formFromRx(rx, patient))
+    setMsg(`Loaded Rx v${rx.version} into form — edit fields, then save as a new version.`)
+  }
 
   const submit = (e) => {
     e.preventDefault()
@@ -100,10 +119,7 @@ export default function DoctorPortal() {
                 <button
                   type="button"
                   className={p.id === patient?.id ? 'active' : ''}
-                  onClick={() => {
-                    setSelectedId(p.id)
-                    setMsg('')
-                  }}
+                  onClick={() => selectPatient(p.id)}
                 >
                   <strong>{p.name}</strong>
                   <span>
@@ -243,33 +259,74 @@ export default function DoctorPortal() {
                 {msg ? <p className="comorbidity">{msg}</p> : null}
               </form>
 
-              <h3>Rx history</h3>
-              <ul className="history-list">
-                {history.length === 0 ? (
-                  <li className="muted">No prescriptions yet</li>
-                ) : (
-                  history.map((p) => (
-                    <li key={p.id}>
-                      v{p.version} · {p.dietCategory} · oral={p.oralIntakeStatus} · route=
-                      {p.feedingRoute}
-                      {p.superseded ? ' · superseded' : ' · ACTIVE'}
-                    </li>
-                  ))
-                )}
-              </ul>
+              <div className="editable-block">
+                <h3>Rx history</h3>
+                <p className="muted tiny">
+                  Tap a version to load it into the form above, edit, then create a new version.
+                  History is never overwritten.
+                </p>
+                <ul className="history-list editable-history">
+                  {history.length === 0 ? (
+                    <li className="muted">No prescriptions yet — use the form above.</li>
+                  ) : (
+                    history.map((p) => (
+                      <li key={p.id}>
+                        <button type="button" className="history-edit-btn" onClick={() => loadRxIntoForm(p)}>
+                          <strong>
+                            v{p.version}
+                            {p.superseded ? '' : ' · ACTIVE'}
+                          </strong>
+                          <span>
+                            {p.dietCategory} · oral={p.oralIntakeStatus} · {p.feedingRoute} ·{' '}
+                            {p.texture}
+                            {p.superseded ? ' · superseded' : ''}
+                          </span>
+                          <em>Edit in form</em>
+                        </button>
+                      </li>
+                    ))
+                  )}
+                </ul>
+                <label>
+                  Editable Rx notes
+                  <textarea
+                    rows={3}
+                    value={notes.rxHistoryNote || ''}
+                    placeholder="Add clinical history notes for this patient…"
+                    onChange={(e) =>
+                      setDoctorNotes(patient.id, { rxHistoryNote: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
 
-              <h3>Delivery confirmations</h3>
-              <ul className="history-list">
-                {deliveries.length === 0 ? (
-                  <li className="muted">None yet</li>
-                ) : (
-                  deliveries.map((d) => (
-                    <li key={d.id}>
-                      YES · {d.timeLabel} · ticket {d.ticketId}
-                    </li>
-                  ))
-                )}
-              </ul>
+              <div className="editable-block">
+                <h3>Delivery confirmations</h3>
+                <ul className="history-list">
+                  {deliveries.length === 0 ? (
+                    <li className="muted">None yet — appear after Server YES/NO.</li>
+                  ) : (
+                    deliveries.map((d) => (
+                      <li key={d.id}>
+                        {d.result === 'yes' ? 'YES' : 'NO'} · {d.timeLabel}
+                        {d.discrepancyReason ? ` · ${d.discrepancyReason}` : ''} · ticket{' '}
+                        {d.ticketId}
+                      </li>
+                    ))
+                  )}
+                </ul>
+                <label>
+                  Editable delivery follow-up
+                  <textarea
+                    rows={3}
+                    value={notes.deliveryNote || ''}
+                    placeholder="Notes on delivery / intake follow-up…"
+                    onChange={(e) =>
+                      setDoctorNotes(patient.id, { deliveryNote: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
 
               <p className="muted tiny">
                 Open tickets for patient:{' '}

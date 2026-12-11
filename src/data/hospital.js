@@ -328,6 +328,7 @@ function createHospitalStore() {
       },
     },
     feedback: [],
+    doctorNotes: {},
     notifications: [],
   }
 
@@ -480,6 +481,18 @@ function createHospitalStore() {
         patientPrefs: { ...state.patientPrefs, [patientId]: { ...prefs, updatedAt: nowIso() } },
       }
       notify(['dietitian'], 'prefs', `Patient preferences updated for ${patientId}`, { patientId })
+      emit()
+    },
+
+    setDoctorNotes(patientId, notes) {
+      const prev = state.doctorNotes[patientId] || {}
+      state = {
+        ...state,
+        doctorNotes: {
+          ...state.doctorNotes,
+          [patientId]: { ...prev, ...notes, updatedAt: nowIso() },
+        },
+      }
       emit()
     },
 

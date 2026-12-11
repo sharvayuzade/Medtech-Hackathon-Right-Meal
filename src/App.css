@@ -1097,6 +1097,79 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
+.editable-block {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.editable-block > h3 {
+  margin: 0;
+}
+
+.editable-block label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.editable-block textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.history-edit-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  cursor: pointer;
+}
+
+.history-edit-btn:hover {
+  border-color: rgba(13, 92, 86, 0.35);
+  background: rgba(42, 157, 143, 0.08);
+}
+
+.history-edit-btn span {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.history-edit-btn em {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--teal-700);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.editable-history li {
+  border-bottom: none;
+  padding: 0.25rem 0;
+}
+
 .rx-form textarea {
   border: 1px solid var(--line);
   border-radius: 12px;

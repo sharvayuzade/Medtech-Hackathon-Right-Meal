@@ -2309,6 +2309,42 @@
   margin-top: 0.25rem;
 }
 
+.casefile-qr {
+  margin: 0 0 1.15rem;
+}
+
+.casefile-qr-body {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+
+.casefile-qr-body img {
+  width: 148px;
+  height: 148px;
+  border-radius: 12px;
+  background: #fff;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.casefile-url {
+  word-break: break-all;
+  max-width: 36ch;
+}
+
+.scan-empty {
+  padding: 1.5rem 0.25rem 2rem;
+}
+
+.trolley-list button.active {
+  border-color: var(--teal-700);
+  background: rgba(42, 157, 143, 0.1);
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;

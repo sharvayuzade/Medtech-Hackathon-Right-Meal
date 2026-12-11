@@ -1,39 +1,55 @@
 import { useEffect, useState } from 'react'
-import { FOOD_FACTS } from '../data/foodFacts'
 
-/** Soft Unsplash plates — decorative login backdrop only. */
+/**
+ * Premium plated-dish backdrop for login.
+ * High-res Unsplash food photography — swap src if you drop local assets in /public/login-bg/.
+ */
 const BG_PLATES = [
   {
-    id: 'salmon',
-    src: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1400&q=70',
+    id: 'fine-plate',
+    src: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=85',
+  },
+  {
+    id: 'pasta',
+    src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1920&q=85',
+  },
+  {
+    id: 'brunch',
+    src: 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=1920&q=85',
+  },
+  {
+    id: 'steak',
+    src: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=1920&q=85',
   },
   {
     id: 'bowl',
-    src: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=70',
+    src: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1920&q=85',
   },
   {
-    id: 'thali',
-    src: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1400&q=70',
+    id: 'asian',
+    src: 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1920&q=85',
   },
   {
-    id: 'fruit',
-    src: 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=1400&q=70',
+    id: 'curry',
+    src: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1920&q=85',
   },
   {
-    id: 'soup',
-    src: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1400&q=70',
-  },
-  {
-    id: 'salad',
-    src: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1400&q=70',
+    id: 'salmon',
+    src: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1920&q=85',
   },
 ]
 
-const HOLD_MS = 6500
+const HOLD_MS = 7000
 
 export default function LoginFoodBackdrop() {
   const [index, setIndex] = useState(0)
-  const emojiRing = FOOD_FACTS.slice(0, 8)
+
+  useEffect(() => {
+    // Prefetch neighbours for smoother crossfades
+    const next = BG_PLATES[(index + 1) % BG_PLATES.length]
+    const img = new Image()
+    img.src = next.src
+  }, [index])
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -54,21 +70,6 @@ export default function LoginFoodBackdrop() {
         ))}
       </div>
       <div className="login-food-veil" />
-
-      <div className="login-emoji-orbit">
-        {emojiRing.map((f, i) => (
-          <span
-            key={f.id}
-            className="login-emoji-orb"
-            style={{
-              '--orb-i': i,
-              '--orb-n': emojiRing.length,
-            }}
-          >
-            {f.emoji}
-          </span>
-        ))}
-      </div>
     </div>
   )
 }

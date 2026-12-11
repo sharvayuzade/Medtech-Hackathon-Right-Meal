@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ROLES } from '../auth/roles'
 import { useAuth } from '../auth/AuthContext'
 import { BrandMarkOnly } from '../components/AppShell'
-import FloatingFoods from '../components/FloatingFoods'
 import FoodFactsSlideshow from '../components/FoodFactsSlideshow'
 import LoginFoodBackdrop from '../components/LoginFoodBackdrop'
 import { LanguageToggle, useI18n } from '../i18n/I18nContext'
@@ -90,10 +89,8 @@ export default function Login() {
     <div className="login-page login-page-v2">
       <div className="login-atmosphere" aria-hidden="true">
         <LoginFoodBackdrop />
-        <FloatingFoods variant="login" />
         <span className="login-blob login-blob-tl" />
         <span className="login-blob login-blob-br" />
-        <span className="login-plus-field" />
       </div>
 
       <div className="login-top">

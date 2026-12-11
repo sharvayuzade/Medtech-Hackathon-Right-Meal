@@ -1582,11 +1582,11 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 1.4s ease, transform 7s ease;
-  filter: saturate(0.92) brightness(1.05);
+  transform: scale(1.08);
+  transition: opacity 1.6s ease, transform 8s ease;
+  filter: saturate(1.05) contrast(1.04);
 }
 
 .login-food-slide.is-active {
@@ -1598,105 +1598,15 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(246, 240, 230, 0.78) 0%, rgba(246, 240, 230, 0.62) 42%, rgba(229, 243, 239, 0.78) 100%),
-    radial-gradient(ellipse at 50% 35%, rgba(246, 240, 230, 0.55), transparent 62%);
-}
-
-.login-emoji-orbit {
-  position: absolute;
-  inset: 0;
-}
-
-.login-emoji-orb {
-  --orb-i: 0;
-  --orb-n: 8;
-  --orb-r: min(38vw, 280px);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
-  line-height: 1;
-  opacity: 0.42;
-  filter: drop-shadow(0 8px 14px rgba(10, 47, 44, 0.12));
-  animation: login-emoji-drift 14s ease-in-out infinite;
-  animation-delay: calc(var(--orb-i) * -1.4s);
-}
-
-@keyframes login-emoji-drift {
-  0%,
-  100% {
-    transform:
-      translate(-50%, -50%)
-      rotate(calc(var(--orb-i) * (360deg / var(--orb-n))))
-      translateY(calc(var(--orb-r) * -1))
-      rotate(calc(var(--orb-i) * (-360deg / var(--orb-n))));
-  }
-  50% {
-    transform:
-      translate(-50%, calc(-50% - 10px))
-      rotate(calc(var(--orb-i) * (360deg / var(--orb-n)) + 8deg))
-      translateY(calc(var(--orb-r) * -1))
-      rotate(calc(var(--orb-i) * (-360deg / var(--orb-n)) - 8deg));
-  }
-}
-
-.floating-foods-login {
-  z-index: 1;
-}
-
-.floating-foods-login .float-food {
-  width: clamp(56px, 7vw, 92px);
-  height: clamp(56px, 7vw, 92px);
-  opacity: 0.38;
-  filter: drop-shadow(0 10px 18px rgba(10, 47, 44, 0.12));
-}
-
-.floating-foods-login .float-food-apple {
-  top: 10%;
-  left: 3%;
-  opacity: 0.44;
-}
-
-.floating-foods-login .float-food-orange {
-  top: 18%;
-  right: 4%;
-  opacity: 0.4;
-}
-
-.floating-foods-login .float-food-avocado {
-  top: 62%;
-  left: 4%;
-  opacity: 0.36;
-}
-
-.floating-foods-login .float-food-banana {
-  top: 70%;
-  right: 6%;
-  opacity: 0.4;
-}
-
-.floating-foods-login .float-food-leaf {
-  top: 34%;
-  left: 12%;
-  opacity: 0.3;
-}
-
-.floating-foods-login .float-food-berry {
-  top: 42%;
-  right: 12%;
-  opacity: 0.34;
-}
-
-.floating-foods-login .float-food-carrot {
-  bottom: 18%;
-  left: 18%;
-  opacity: 0.32;
-}
-
-.floating-foods-login .float-food-lemon {
-  top: 8%;
-  right: 22%;
-  opacity: 0.34;
+    linear-gradient(
+      180deg,
+      rgba(246, 240, 230, 0.55) 0%,
+      rgba(246, 240, 230, 0.42) 38%,
+      rgba(246, 240, 230, 0.58) 72%,
+      rgba(229, 243, 239, 0.72) 100%
+    ),
+    radial-gradient(ellipse at 50% 28%, rgba(255, 252, 247, 0.5), transparent 58%);
+  backdrop-filter: blur(0.5px);
 }
 
 .login-blob {
@@ -1710,7 +1620,8 @@
   height: min(48vw, 420px);
   top: -18%;
   left: -12%;
-  background: radial-gradient(circle, rgba(14, 143, 134, 0.22), transparent 68%);
+  background: radial-gradient(circle, rgba(14, 143, 134, 0.14), transparent 68%);
+  z-index: 1;
 }
 
 .login-blob-br {
@@ -1718,21 +1629,8 @@
   height: min(52vw, 460px);
   right: -14%;
   bottom: -20%;
-  background: radial-gradient(circle, rgba(14, 143, 134, 0.16), transparent 70%);
-}
-
-.login-plus-field {
-  position: absolute;
-  inset: 0;
-  opacity: 0.09;
-  background-image:
-    linear-gradient(var(--midnight-teal), var(--midnight-teal)),
-    linear-gradient(var(--midnight-teal), var(--midnight-teal));
-  background-size: 14px 2px, 2px 14px;
-  background-position: 12px 12px, 18px 6px;
-  background-repeat: space;
-  mask-image: radial-gradient(circle at 30% 20%, #000 0%, transparent 55%),
-    radial-gradient(circle at 80% 70%, #000 0%, transparent 50%);
+  background: radial-gradient(circle, rgba(14, 143, 134, 0.1), transparent 70%);
+  z-index: 1;
 }
 
 .login-page-v2 .login-top {
@@ -1751,8 +1649,8 @@
 }
 
 .login-layer-brand {
-  padding-top: clamp(3.2rem, 7vh, 4.6rem);
-  padding-bottom: 0.65rem;
+  padding-top: clamp(3.8rem, 8vh, 5.5rem);
+  padding-bottom: 0.85rem;
   text-align: center;
   animation: login-rise 0.55s ease both;
 }
@@ -1761,31 +1659,38 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.85rem;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.4rem 0.85rem;
+  border-radius: 28px;
+  background: rgba(255, 252, 247, 0.72);
+  box-shadow: 0 18px 40px rgba(10, 47, 44, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
 .login-brand-mark {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
+  width: clamp(88px, 12vw, 118px);
+  height: clamp(88px, 12vw, 118px);
+  border-radius: 28px;
   background: transparent;
   box-shadow: none;
 }
 
 .login-brand-mark svg {
-  width: 56px;
-  height: 56px;
+  width: clamp(80px, 11vw, 108px);
+  height: clamp(80px, 11vw, 108px);
 }
 
 .login-brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-size: clamp(3.4rem, 9vw, 5.4rem);
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
   color: var(--midnight-teal);
+  text-shadow: 0 2px 18px rgba(255, 252, 247, 0.65);
 }
 
 .login-brand-x,
@@ -1794,10 +1699,10 @@
 }
 
 .login-brand-tag {
-  margin: 0.4rem 0 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  margin: 0.55rem 0 0;
+  font-size: clamp(0.82rem, 1.5vw, 0.98rem);
+  font-weight: 750;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--clinical-teal);
 }
@@ -1807,11 +1712,18 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.15rem 0.35rem;
-  margin: 0.35rem auto 0;
-  font-size: 0.82rem;
-  font-weight: 650;
+  gap: 0.2rem 0.45rem;
+  margin: 0.55rem auto 0;
+  padding: 0.55rem 1rem;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(0.88rem, 1.6vw, 1.05rem);
+  font-weight: 700;
   color: var(--midnight-teal);
+  background: rgba(255, 252, 247, 0.7);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
 }
 
 .login-flow-arrow {
@@ -2212,28 +2124,12 @@
 @media (prefers-reduced-motion: reduce) {
   .login-nutrition-slide.is-in,
   .login-nutrition-slide.is-out,
-  .login-role-card,
-  .login-emoji-orb,
-  .floating-foods-login .float-food {
+  .login-role-card {
     animation: none !important;
   }
 
   .login-food-slide {
     transition: opacity 0.4s ease;
-  }
-}
-
-@media (max-width: 700px) {
-  .login-emoji-orb {
-    --orb-r: min(42vw, 150px);
-    font-size: 1.35rem;
-    opacity: 0.32;
-  }
-
-  .floating-foods-login .float-food-leaf,
-  .floating-foods-login .float-food-berry,
-  .floating-foods-login .float-food-carrot {
-    display: none;
   }
 }
 

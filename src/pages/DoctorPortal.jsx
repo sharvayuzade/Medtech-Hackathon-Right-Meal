@@ -23,7 +23,7 @@ export default function DoctorPortal() {
     setDoctorNotes,
   } = useHospital()
 
-  const [selectedId, setSelectedId] = useState('p-meera')
+  const [selectedId, setSelectedId] = useState(() => patients[0]?.id || '')
   const patient = patients.find((p) => p.id === selectedId) || patients[0]
 
   const formFromRx = (rx, fallbackPatient) => ({
@@ -36,10 +36,7 @@ export default function DoctorPortal() {
     npoScope: rx?.npoScope || '',
   })
 
-  const [form, setForm] = useState(() => {
-    const p = patients.find((x) => x.id === 'p-meera') || patients[0]
-    return formFromRx(null, p)
-  })
+  const [form, setForm] = useState(() => formFromRx(null, patients[0]))
   const [msg, setMsg] = useState('')
 
   const active = patient ? getActivePrescription(patient.id) : null
@@ -130,7 +127,7 @@ export default function DoctorPortal() {
             ))}
           </ul>
           <p className="demo-hint muted tiny">
-            E2E demo: select <strong>Meera Iyer</strong> (CKD).
+            Select any admitted patient to prescribe.
           </p>
         </aside>
 

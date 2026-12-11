@@ -1,9 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppShell from '../components/AppShell'
 import { getFood } from '../data/foodDatabase'
 import { useHospital } from '../hooks/useHospital'
-
-const DEMO_PATIENT = 'p-meera'
 
 export default function PatientPortal() {
   const {
@@ -15,31 +13,59 @@ export default function PatientPortal() {
     patientPrefs,
   } = useHospital()
 
-  const patient = patients.find((p) => p.id === DEMO_PATIENT)
-  const prefs = patientPrefs[DEMO_PATIENT] || {}
+  const admitted = patients.filter((p) => p.admissionStatus !== 'discharged')
+  const [patientId, setPatientId] = useState(() => admitted[0]?.id || '')
+
+  const patient = patients.find((p) => p.id === patientId) || admitted[0]
+  const activeId = patient?.id || ''
+  const prefs = patientPrefs[activeId] || {}
 
   const [vegetarian, setVegetarian] = useState(!!prefs.vegetarian)
   const [dislikes, setDislikes] = useState((prefs.dislikes || []).join(', '))
   const [notes, setNotes] = useState(prefs.notes || '')
   const [prefMsg, setPrefMsg] = useState('')
+  const [fbMsg, setFbMsg] = useState('')
 
   const delivered = kitchenTickets.filter(
-    (t) => t.patientId === DEMO_PATIENT && t.prepStatus === 'delivered' && !t.superseded,
+    (t) => t.patientId === activeId && t.prepStatus === 'delivered' && !t.superseded,
   )
   const upcoming = mealPlans.filter(
-    (m) => m.patientId === DEMO_PATIENT && m.status === 'approved' && !m.superseded,
+    (m) => m.patientId === activeId && m.status === 'approved' && !m.superseded,
   )
 
-  const [ticketId, setTicketId] = useState(delivered[0]?.id || '')
+  const [ticketId, setTicketId] = useState('')
   const [rating, setRating] = useState(4)
   const [spice, setSpice] = useState('just_right')
   const [intake, setIntake] = useState('most')
   const [comment, setComment] = useState('')
-  const [fbMsg, setFbMsg] = useState('')
+
+  useEffect(() => {
+    if (!patientId && admitted[0]?.id) setPatientId(admitted[0].id)
+  }, [admitted, patientId])
+
+  useEffect(() => {
+    const nextPrefs = patientPrefs[activeId] || {}
+    setVegetarian(!!nextPrefs.vegetarian)
+    setDislikes((nextPrefs.dislikes || []).join(', '))
+    setNotes(nextPrefs.notes || '')
+    setPrefMsg('')
+    setFbMsg('')
+    setTicketId('')
+    setComment('')
+  }, [activeId, patientPrefs])
+
+  useEffect(() => {
+    if (delivered[0]?.id && !ticketId) setTicketId(delivered[0].id)
+  }, [delivered, ticketId])
+
+  const selectPatient = (id) => {
+    setPatientId(id)
+  }
 
   const savePrefs = (e) => {
     e.preventDefault()
-    setPatientPrefs(DEMO_PATIENT, {
+    if (!activeId) return
+    setPatientPrefs(activeId, {
       vegetarian,
       dislikes: dislikes
         .split(',')
@@ -52,13 +78,14 @@ export default function PatientPortal() {
 
   const sendFeedback = (e) => {
     e.preventDefault()
+    if (!activeId) return
     const tid = ticketId || delivered[0]?.id
     if (!tid) {
       setFbMsg('No delivered meal to rate yet — complete Server YES first.')
       return
     }
     submitFeedback({
-      patientId: DEMO_PATIENT,
+      patientId: activeId,
       ticketId: tid,
       rating,
       spice,
@@ -72,18 +99,39 @@ export default function PatientPortal() {
     <AppShell subtitle="Patient · Prefs & feedback">
       <section className="page-head">
         <div>
-          <p className="eyebrow">Demo patient: {patient?.name}</p>
+          <p className="eyebrow">Signed in as patient</p>
           <h1>My meals</h1>
           <p className="lede">
-            Share preferences before meals. After delivery, rate food and intake so the dietitian
-            can adjust.
+            Choose your bed profile for the demo, then share preferences and post-meal feedback.
           </p>
         </div>
       </section>
 
+      <div className="panel" style={{ marginBottom: '1rem' }}>
+        <label>
+          Who am I? (demo patient switcher)
+          <select
+            value={activeId}
+            onChange={(e) => selectPatient(e.target.value)}
+          >
+            {admitted.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} · {p.ward} Bed {p.bed} · {p.diagnosis}
+              </option>
+            ))}
+          </select>
+        </label>
+        {patient ? (
+          <p className="muted tiny" style={{ marginTop: '0.5rem' }}>
+            {patient.hospitalId} · Allergies:{' '}
+            {(patient.allergies || []).join(', ') || 'none'}
+          </p>
+        ) : null}
+      </div>
+
       <div className="dash-grid patient-grid">
         <div className="panel">
-          <h3>Preferences</h3>
+          <h3>Preferences — {patient?.name || '…'}</h3>
           <form onSubmit={savePrefs}>
             <label className="check-inline">
               <input

@@ -82,8 +82,8 @@ export default function ServerPortal({ initialPatientId }) {
         <div className="panel">
           <h3>Scan / open patient</h3>
           <p className="muted tiny">
-            Demo: paste patient ID (e.g. <code>p-meera</code>) or tap a bed below. Live: scan the
-            bedside QR — Doctor prints that QR on the case file.
+            Demo: paste a patient ID or tap a bed below. Live: scan the bedside QR — Doctor prints
+            that QR on the case file.
           </p>
           <form
             className="manual-open"
@@ -100,7 +100,7 @@ export default function ServerPortal({ initialPatientId }) {
               <input
                 value={manual}
                 onChange={(e) => setManual(e.target.value)}
-                placeholder="p-meera or #/verify/p-meera"
+                placeholder="patient id or #/verify/…"
               />
               <button type="submit" className="btn btn-primary btn-sm">
                 Open

@@ -37,15 +37,13 @@ export default function DietitianPortal() {
   } = useHospital()
 
   const inbox = prescriptions.filter((p) => !p.superseded)
-  const [patientId, setPatientId] = useState('p-meera')
-  const patient = patients.find((p) => p.id === patientId)
+  const [patientId, setPatientId] = useState(() => patients[0]?.id || '')
+  const patient = patients.find((p) => p.id === patientId) || patients[0]
   const rx = patient ? getActivePrescription(patient.id) : null
-  const prefs = patientPrefs[patientId] || {}
+  const prefs = patientPrefs[patient?.id] || {}
 
   const [mealSlot, setMealSlot] = useState('lunch')
-  const [items, setItems] = useState(() =>
-    defaultTrayForPatient(patients.find((p) => p.id === 'p-meera')),
-  )
+  const [items, setItems] = useState(() => defaultTrayForPatient(patients[0]))
   const [spiceLevel, setSpiceLevel] = useState('mild')
   const [prepNotes, setPrepNotes] = useState('Low salt; soft texture; no nuts')
   const [kcalTarget, setKcalTarget] = useState(1600)

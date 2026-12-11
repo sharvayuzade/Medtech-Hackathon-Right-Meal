@@ -1249,10 +1249,7 @@
   max-width: 36ch;
 }
 
-.role-card.role-doctor .role-card-label,
-.role-card.role-dietitian .role-card-label {
-  color: var(--teal-700);
-}
+/* role label colors scoped under .login-panel */
 
 .btn-sm {
   padding: 0.45rem 0.85rem;
@@ -1462,16 +1459,28 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  padding: clamp(1.5rem, 3.5vw, 2.35rem) clamp(1.35rem, 3vw, 2.25rem) 2rem;
+  padding: clamp(1.6rem, 3.5vw, 2.5rem) clamp(1.25rem, 3vw, 2.1rem) 2rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 250, 248, 0.96) 100%);
-  border-left: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.18);
+    linear-gradient(165deg, #f7fbfa 0%, #eef6f4 48%, #f4f8f7 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: -18px 0 48px rgba(4, 28, 26, 0.16);
   overflow: auto;
   animation: login-panel-in 0.55s ease both;
+}
+
+.login-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #f4c95f 0%, #0d5c56 55%, transparent 100%);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 @keyframes login-panel-in {
@@ -1486,53 +1495,84 @@
 }
 
 .login-panel-head {
-  margin-bottom: 0.85rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(13, 92, 86, 0.1);
+}
+
+.login-panel-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0d5c56;
 }
 
 .login-panel h2 {
   font-family: var(--font-display);
-  margin: 0 0 0.2rem;
-  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
-  letter-spacing: -0.02em;
-  color: var(--teal-950);
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  letter-spacing: -0.03em;
+  color: #062e2c;
+  line-height: 1.15;
 }
 
 .login-panel-head .muted {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  color: rgba(6, 46, 44, 0.58);
 }
 
 .role-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.55rem;
-  margin: 0 0 1.1rem;
+  gap: 0.4rem;
+  margin: 0 0 1.15rem;
   flex: 0 0 auto;
   align-content: start;
 }
 
 .role-card {
-  --role-accent: var(--teal-700);
+  --role-accent: #0d5c56;
+  position: relative;
   text-align: left;
-  border: 1px solid rgba(13, 92, 86, 0.12);
-  background: #fff;
-  border-radius: 16px;
-  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(13, 92, 86, 0.11);
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 12px;
+  padding: 0.72rem 0.8rem 0.72rem 0.7rem;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   width: 100%;
   max-width: 100%;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
   animation: login-card-in 0.4s ease both;
-  animation-delay: calc(var(--role-i, 0) * 50ms);
+  animation-delay: calc(var(--role-i, 0) * 45ms);
+}
+
+.role-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.18s ease, top 0.18s ease, bottom 0.18s ease;
 }
 
 @keyframes login-card-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -1540,90 +1580,140 @@
   }
 }
 
-.role-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(6, 46, 44, 0.12);
+.role-card:hover,
+.role-card:focus-visible {
+  transform: translateX(3px);
+  background: #fff;
   border-color: rgba(13, 92, 86, 0.28);
+  box-shadow: 0 8px 22px rgba(6, 46, 44, 0.08);
+  outline: none;
 }
 
-.role-card:hover .role-card-go {
+.role-card:hover::before,
+.role-card:focus-visible::before {
+  background: var(--role-accent);
+  top: 12%;
+  bottom: 12%;
+}
+
+.role-card:hover .role-card-go,
+.role-card:focus-visible .role-card-go {
   transform: translateX(3px);
   color: var(--role-accent);
+  opacity: 1;
+}
+
+.role-card:hover .role-card-icon,
+.role-card:focus-visible .role-card-icon {
+  color: var(--role-accent);
+  background: rgba(13, 92, 86, 0.08);
+}
+
+.role-card-index {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(6, 46, 44, 0.32);
+  min-width: 1.4rem;
+  line-height: 1;
+}
+
+.role-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: rgba(6, 46, 44, 0.55);
+  background: rgba(13, 92, 86, 0.05);
+  border: 1px solid rgba(13, 92, 86, 0.08);
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.role-card-icon svg {
+  width: 17px;
+  height: 17px;
 }
 
 .role-card-glyph {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: #fff;
-  background: var(--role-accent);
-  box-shadow: 0 6px 14px rgba(6, 46, 44, 0.18);
+  display: none;
 }
 
 .role-card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.12rem;
+  gap: 0.1rem;
   min-width: 0;
 }
 
-.role-card-label {
-  font-size: 0.66rem;
+.login-panel .role-card-label,
+.role-card .role-card-label {
+  font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--role-accent);
+  color: rgba(6, 46, 44, 0.48) !important;
 }
 
 .role-card strong {
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   line-height: 1.2;
-  color: var(--ink);
+  color: #0a2422;
+  letter-spacing: -0.015em;
 }
 
 .role-card-desc {
-  color: var(--ink-muted);
-  font-size: 0.8rem;
+  color: rgba(6, 46, 44, 0.55);
+  font-size: 0.76rem;
   line-height: 1.35;
 }
 
 .role-card-go {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: rgba(13, 92, 86, 0.35);
-  transition: transform 0.2s ease, color 0.2s ease;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: rgba(13, 92, 86, 0.28);
+  opacity: 0.85;
+  transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
 
-.role-card.role-patient {
+.role-card-go svg {
+  width: 16px;
+  height: 16px;
+}
+
+.role-card.role-patient,
+.role-card.role-doctor,
+.role-card.role-dietitian,
+.role-card.role-kitchen,
+.role-card.role-server,
+.role-card.role-nutritionist {
   --role-accent: #0d5c56;
 }
 
 .role-card.role-patient.role-card-featured {
-  background: linear-gradient(135deg, rgba(13, 92, 86, 0.08), rgba(244, 201, 95, 0.14));
-  border-color: rgba(13, 92, 86, 0.28);
-  box-shadow: 0 10px 28px rgba(13, 92, 86, 0.1);
+  background: #fff;
+  border-color: rgba(13, 92, 86, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(244, 201, 95, 0.35);
 }
 
-.role-card.role-doctor {
-  --role-accent: #1d6b8a;
+.role-card.role-patient.role-card-featured::before {
+  background: #f4c95f;
+  top: 12%;
+  bottom: 12%;
 }
 
-.role-card.role-dietitian {
-  --role-accent: #2a7a4b;
+.role-card.role-patient.role-card-featured .role-card-icon {
+  color: #0d5c56;
+  background: rgba(244, 201, 95, 0.18);
+  border-color: rgba(244, 201, 95, 0.35);
 }
 
-.role-card.role-kitchen {
-  --role-accent: #b86a1e;
-}
-
-.role-card.role-server {
-  --role-accent: #6b4ea2;
+.role-card.role-patient.role-card-featured .role-card-label {
+  color: #0d5c56 !important;
 }
 
 .role-email {
@@ -1631,20 +1721,20 @@
 }
 
 .login-email-form {
-  margin-top: 0.15rem;
-  padding: 0.85rem 0.9rem;
-  border-radius: 14px;
-  background: rgba(13, 92, 86, 0.04);
-  border: 1px dashed rgba(13, 92, 86, 0.18);
+  margin-top: 0.1rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(13, 92, 86, 0.1);
   flex-shrink: 0;
 }
 
 .login-email-form label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  color: rgba(6, 46, 44, 0.5);
 }
 
 .login-email-row {
@@ -1656,22 +1746,29 @@
 .login-email-row input {
   flex: 1;
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid rgba(13, 92, 86, 0.14);
+  border-radius: 9px;
   padding: 0.55rem 0.7rem;
   background: #fff;
+  font-size: 0.9rem;
+}
+
+.login-email-row input:focus {
+  outline: none;
+  border-color: rgba(13, 92, 86, 0.4);
+  box-shadow: 0 0 0 3px rgba(13, 92, 86, 0.1);
 }
 
 .login-roadmap {
   margin-top: 1rem;
   font-size: 0.82rem;
-  color: var(--ink-muted);
+  color: rgba(6, 46, 44, 0.55);
 }
 
 .login-roadmap summary {
   cursor: pointer;
   font-weight: 700;
-  color: var(--teal-900);
+  color: #0d5c56;
 }
 
 .login-roadmap ul {
@@ -2362,9 +2459,7 @@
   font-family: var(--font-display);
 }
 
-.role-card.role-patient .role-card-label {
-  color: #2f6fed;
-}
+/* patient role accent handled in login panel styles */
 
 .checkin-card {
   margin-top: 1rem;
@@ -4414,15 +4509,7 @@
   flex: 1;
 }
 
-.role-card.role-nutritionist .role-card-label {
-  color: var(--teal-700);
-}
-.role-card.role-kitchen .role-card-label {
-  color: #8a5a12;
-}
-.role-card.role-server .role-card-label {
-  color: #1f4b6e;
-}
+/* legacy role label overrides removed — login uses unified teal */
 
 @media (max-width: 980px) {
   .dash-grid {

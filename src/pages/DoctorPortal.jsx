@@ -10,6 +10,7 @@ import {
   TEXTURES,
 } from '../data/foodDatabase'
 import { plateIntakeLabel } from '../data/plateIntake'
+import { prefsBannerLines } from '../data/patientPrefs'
 import { useHospital } from '../hooks/useHospital'
 import { useNavFocus } from '../NavFocusContext'
 
@@ -21,6 +22,7 @@ export default function DoctorPortal() {
     trayIntakes,
     kitchenTickets,
     doctorNotes,
+    patientPrefs,
     createPrescription,
     getActivePrescription,
     setDoctorNotes,
@@ -51,6 +53,8 @@ export default function DoctorPortal() {
   const deliveries = deliveryAttempts.filter((d) => d.patientId === patient?.id)
   const intakes = (trayIntakes || []).filter((r) => r.patientId === patient?.id)
   const notes = doctorNotes[patient?.id] || { rxHistoryNote: '', deliveryNote: '' }
+  const prefs = patientPrefs[patient?.id] || {}
+  const prefLines = prefsBannerLines(prefs)
   const openTickets = kitchenTickets.filter((t) => !t.superseded && t.prepStatus !== 'delivered')
   const yesToday = deliveryAttempts.filter((d) => d.result === 'yes').length
   const noToday = deliveryAttempts.filter((d) => d.result === 'no').length
@@ -169,6 +173,25 @@ export default function DoctorPortal() {
                   <span className="status-pill">No active Rx</span>
                 )}
               </div>
+
+              {prefLines.length ? (
+                <div className="pref-banner pref-banner-active">
+                  <strong>Patient preferences (bedside)</strong>
+                  <div className="pref-chip-row">
+                    {prefLines.map((line) => (
+                      <span key={line} className="pref-signal-chip">
+                        {line}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="tiny muted">
+                    Dietitian tray builder filters to these prefs. Update Rx notes if clinically
+                    relevant.
+                  </p>
+                </div>
+              ) : (
+                <p className="muted tiny">No bedside prefs yet from patient portal.</p>
+              )}
 
               <CaseFileQr
                 patientId={patient.id}

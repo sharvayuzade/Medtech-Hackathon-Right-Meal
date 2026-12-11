@@ -25,6 +25,12 @@ import {
 } from '../data/ninHouseholdMeasures'
 import { estimateCookedPortion } from '../data/cookedYields'
 import { plateIntakeLabel } from '../data/plateIntake'
+import {
+  filterFoodsByPrefs,
+  foodConflictsWithPrefs,
+  prefsBannerLines,
+  scrubTrayForPrefs,
+} from '../data/patientPrefs'
 import { useHospital } from '../hooks/useHospital'
 import { useNavFocus } from '../NavFocusContext'
 import { usePhase2 } from '../Phase2Context'
@@ -60,9 +66,16 @@ export default function DietitianPortal() {
   const softMode = isSoftTexture(texture)
   const pureeMode = isPureeTexture(texture)
 
-  const allowedFoods = useMemo(() => foodsForTexture(texture), [texture])
-  const liquidGroups = useMemo(() => groupLiquidFoods(allowedFoods), [allowedFoods])
-  const softGroups = useMemo(() => groupSoftFoods(allowedFoods), [allowedFoods])
+  const textureFoods = useMemo(() => foodsForTexture(texture), [texture])
+  const allowedFoods = useMemo(
+    () => filterFoodsByPrefs(textureFoods, prefs),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- prefs identity by patient fields
+    [textureFoods, prefs.vegetarian, prefs.spice, JSON.stringify(prefs.dislikes || [])],
+  )
+  // Show full texture catalog; grey out pref conflicts so prefs are visible
+  const liquidGroups = useMemo(() => groupLiquidFoods(textureFoods), [textureFoods])
+  const softGroups = useMemo(() => groupSoftFoods(textureFoods), [textureFoods])
+  const prefLines = useMemo(() => prefsBannerLines(prefs), [prefs])
 
   const [mealSlot, setMealSlot] = useState('lunch')
   const [items, setItems] = useState(() =>
@@ -102,40 +115,62 @@ export default function DietitianPortal() {
     setPatientId(id)
     setDraftId(null)
     setStatus('')
-    setItems(defaultTrayItems(nextTexture, next?.allergies || []))
-    setSpiceLevel(isLiquidTexture(nextTexture) || nextTexture === 'puree' ? 'none' : 'mild')
-    setPrepNotes(
-      isTubeRoute(nextRoute)
-        ? `Tube route ${nextRoute.toUpperCase()} — use Phase 2 Critical Care for NG/NJ/PEG feeds`
-        : isLiquidTexture(nextTexture)
-          ? next?.allergies?.length
-            ? `Liquid diet — avoid: ${next.allergies.join(', ')}`
-            : 'Liquid diet — blend smooth; no solids'
-          : nextTexture === 'puree'
-            ? 'Puree texture — smooth mash; no lumps'
-            : nextTexture === 'soft'
-              ? 'Soft solids — easy chew; well-cooked'
-              : next?.allergies?.length
-                ? `Avoid: ${next.allergies.join(', ')}`
-                : 'Low salt; texture per Rx',
+    const nextPrefs = patientPrefs[id] || {}
+    setItems(defaultTrayItems(nextTexture, next?.allergies || [], nextPrefs))
+    const spiceFromPrefs =
+      nextPrefs.spice === 'none' || nextPrefs.spice === 'medium' ? nextPrefs.spice : null
+    setSpiceLevel(
+      spiceFromPrefs ||
+        (isLiquidTexture(nextTexture) || nextTexture === 'puree' ? 'none' : 'mild'),
     )
+    const prefBits = prefsBannerLines(nextPrefs)
+    const baseNote = isTubeRoute(nextRoute)
+      ? `Tube route ${nextRoute.toUpperCase()} — use Phase 2 Critical Care for NG/NJ/PEG feeds`
+      : isLiquidTexture(nextTexture)
+        ? next?.allergies?.length
+          ? `Liquid diet — avoid: ${next.allergies.join(', ')}`
+          : 'Liquid diet — blend smooth; no solids'
+        : nextTexture === 'puree'
+          ? 'Puree texture — smooth mash; no lumps'
+          : nextTexture === 'soft'
+            ? 'Soft solids — easy chew; well-cooked'
+            : next?.allergies?.length
+              ? `Avoid: ${next.allergies.join(', ')}`
+              : 'Low salt; texture per Rx'
+    setPrepNotes(prefBits.length ? `${baseNote} · Patient prefs: ${prefBits.join(' · ')}` : baseNote)
   }
 
-  // If Rx texture changes while patient selected, drop catalog solids; keep custom write-ups
+  // If Rx texture or patient prefs change, drop blocked catalog items; keep custom write-ups
   useEffect(() => {
-    if (!rx) return
-    const allowed = new Set(foodsForTexture(rx.texture || 'regular').map((f) => f.id))
+    if (!rx || !patient) return
+    const currentPrefs = patientPrefs[patient.id] || {}
+    const allowed = new Set(
+      filterFoodsByPrefs(foodsForTexture(rx.texture || 'regular'), currentPrefs).map((f) => f.id),
+    )
     setItems((prev) => {
-      const next = prev.filter(
+      let next = prev.filter(
         (it) => it.custom || String(it.foodId || '').startsWith('custom-') || allowed.has(it.foodId),
       )
+      next = scrubTrayForPrefs(next, currentPrefs)
       if (next.length === prev.length) return prev
       if (next.length === 0) {
-        return defaultTrayItems(rx.texture || 'regular', patient?.allergies || [])
+        return defaultTrayItems(rx.texture || 'regular', patient?.allergies || [], currentPrefs)
       }
       return next
     })
-  }, [rx?.id, rx?.texture, patient?.allergies])
+    if (currentPrefs.spice === 'none' || currentPrefs.spice === 'medium') {
+      setSpiceLevel(currentPrefs.spice)
+    }
+  }, [
+    rx?.id,
+    rx?.texture,
+    patient?.allergies,
+    patient?.id,
+    prefs.vegetarian,
+    prefs.spice,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    JSON.stringify(prefs.dislikes || []),
+  ])
 
   useEffect(() => {
     if (!focus?.patientId) return
@@ -156,7 +191,7 @@ export default function DietitianPortal() {
   const addItem = (foodId) => {
     if (items.some((i) => i.foodId === foodId)) return
     const food = getFood(foodId)
-    if (!allowedFoods.some((f) => f.id === foodId)) {
+    if (!foodsForTexture(texture).some((f) => f.id === foodId)) {
       setStatus(
         `Blocked: ${food?.name || foodId} is not allowed for texture “${texture}” (liquid Rx → liquids only).`,
       )
@@ -165,6 +200,11 @@ export default function DietitianPortal() {
     const hit = food?.allergens?.find((a) => (patient?.allergies || []).includes(a))
     if (hit) {
       setStatus(`Blocked: ${food.name} contains allergen ${hit}`)
+      return
+    }
+    const prefHit = foodConflictsWithPrefs(food, prefs)
+    if (!prefHit.ok) {
+      setStatus(`Blocked by patient prefs: ${food.name} — ${prefHit.reason}`)
       return
     }
     setItems([...items, { foodId, grams: liquidMode ? 200 : 100 }])
@@ -205,16 +245,26 @@ export default function DietitianPortal() {
     <div className="chip-toggle-row">
       {list.map((f) => {
         const conflict = foodAllergenConflict(f.id, patient?.allergies || [])
+        const prefHit = foodConflictsWithPrefs(f, prefs)
+        const blocked = !!conflict || !prefHit.ok
         return (
           <button
             key={f.id}
             type="button"
-            className={`chip-toggle ${items.some((i) => i.foodId === f.id) ? 'on' : ''} ${conflict ? 'chip-allergy-block' : ''}`}
-            title={conflict ? `BLOCKED — allergen: ${conflict.allergen}` : undefined}
+            className={`chip-toggle ${items.some((i) => i.foodId === f.id) ? 'on' : ''} ${conflict ? 'chip-allergy-block' : ''} ${!prefHit.ok ? 'chip-pref-block' : ''}`}
+            title={
+              conflict
+                ? `BLOCKED — allergen: ${conflict.allergen}`
+                : !prefHit.ok
+                  ? `Blocked by patient prefs — ${prefHit.reason}`
+                  : undefined
+            }
             onClick={() => addItem(f.id)}
+            disabled={blocked && !items.some((i) => i.foodId === f.id)}
           >
             {f.name}
             {conflict ? <em className="allergy-chip-tag"> Allergy</em> : null}
+            {!conflict && !prefHit.ok ? <em className="pref-chip-tag"> Pref</em> : null}
           </button>
         )
       })}
@@ -473,17 +523,39 @@ export default function DietitianPortal() {
                 </p>
               ) : null}
 
-              {prefs.vegetarian != null || prefs.dislikes ? (
-                <div className="pref-banner">
-                  <strong>Patient prefs</strong>
-                  <p>
-                    Veg: {prefs.vegetarian ? 'yes' : 'no'} · Dislikes:{' '}
-                    {(prefs.dislikes || []).join(', ') || '—'} · Notes: {prefs.notes || '—'}
+              {prefLines.length ? (
+                <div className="pref-banner pref-banner-active">
+                  <strong>Patient preferences — applied to this tray</strong>
+                  <div className="pref-chip-row">
+                    {prefLines.map((line) => (
+                      <span key={line} className="pref-signal-chip">
+                        {line}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="tiny muted">
+                    Catalog is filtered to match. Conflicting items are blocked on add & approve.
+                    Rebuild tray from defaults if prefs just changed.
                   </p>
-                  <p className="tiny muted">Prefs never auto-change the plan — you decide.</p>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ marginTop: '0.45rem' }}
+                    onClick={() => {
+                      setItems(
+                        defaultTrayItems(texture, patient?.allergies || [], prefs),
+                      )
+                      if (prefs.spice === 'none' || prefs.spice === 'medium') {
+                        setSpiceLevel(prefs.spice)
+                      }
+                      setStatus('Tray rebuilt from patient preferences + Rx texture')
+                    }}
+                  >
+                    Rebuild tray from prefs
+                  </button>
                 </div>
               ) : (
-                <p className="muted tiny">No patient prefs yet.</p>
+                <p className="muted tiny">No patient prefs yet — waiting on bedside check-in.</p>
               )}
 
               {rx.oralIntakeStatus === 'npo' && !tubeMode ? (
@@ -649,7 +721,7 @@ export default function DietitianPortal() {
                         ) : null}
                       </div>
                     ) : (
-                      renderFoodChips(allowedFoods)
+                      renderFoodChips(textureFoods)
                     )}
                   </div>
 

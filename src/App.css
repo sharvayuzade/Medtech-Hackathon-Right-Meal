@@ -4284,6 +4284,54 @@
   border-radius: 6px;
 }
 
+.pref-banner-active {
+  border: 1px solid rgba(13, 92, 86, 0.28);
+  background: linear-gradient(135deg, rgba(13, 92, 86, 0.08), rgba(244, 201, 95, 0.12));
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.pref-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.35rem;
+}
+
+.pref-signal-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(13, 92, 86, 0.12);
+  color: var(--teal-900);
+}
+
+.chip-toggle.chip-pref-block {
+  border-color: rgba(184, 106, 30, 0.55) !important;
+  color: #8a4b10;
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+
+.pref-chip-tag {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #b86a1e;
+}
+
+.kot-prefs-note {
+  margin: 0.35rem 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--teal-900);
+  background: rgba(13, 92, 86, 0.06);
+  border-radius: 8px;
+  padding: 0.35rem 0.55rem;
+}
+
 .pref-banner {
   margin-top: 1rem;
   padding: 0.75rem;

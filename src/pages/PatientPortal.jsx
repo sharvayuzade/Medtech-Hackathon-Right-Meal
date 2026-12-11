@@ -321,7 +321,7 @@ export default function PatientPortal() {
       notes,
       duoAnswers: Object.keys(duoAnswers).length ? duoAnswers : prefs.duoAnswers || {},
     })
-    setPrefMsg('Sent to your dietitian. Your meal plan won’t change automatically.')
+    setPrefMsg('Saved — dietitian & doctor notified. Your next tray will follow these prefs.')
   }
 
   const sendFeedback = (e) => {

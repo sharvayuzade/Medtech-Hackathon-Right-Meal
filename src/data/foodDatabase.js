@@ -1,4 +1,5 @@
 import { MICRONUTRIENTS } from './clinicalCaps'
+import { foodConflictsWithPrefs } from './patientPrefs'
 import { ninReferenceGrams } from './ninHouseholdMeasures'
 
 /**
@@ -203,28 +204,45 @@ export function groupSoftFoods(foods) {
   }
 }
 
-export function defaultTrayItems(texture = 'regular', allergies = []) {
+export function defaultTrayItems(texture = 'regular', allergies = [], prefs = {}) {
   const pool = foodsForTexture(texture)
   const safe = (id) => {
     const food = getFood(id)
     if (!food || !pool.some((f) => f.id === id)) return false
-    return !food.allergens?.some((a) => allergies.includes(a))
+    if (food.allergens?.some((a) => allergies.includes(a))) return false
+    return foodConflictsWithPrefs(food, prefs).ok
   }
 
   let ids
   if (texture === 'clear_liquid') {
     ids = ['soup', 'liq-dal-water', 'liq-apple-juice', 'liq-coconut-water']
   } else if (isLiquidTexture(texture)) {
-    ids = ['liq-dal-soup', 'porridge', 'milk', 'liq-banana-shake', 'soup']
+    ids = prefs.vegetarian
+      ? ['liq-dal-soup', 'porridge', 'liq-soy-milk', 'soup', 'liq-pumpkin']
+      : ['liq-dal-soup', 'porridge', 'milk', 'liq-banana-shake', 'soup']
   } else if (texture === 'puree') {
     ids = ['khichdi', 'dal', 'soft-aloo', 'curd', 'soft-banana-mash']
   } else if (texture === 'soft') {
-    ids = ['khichdi', 'dal', 'soft-lauki', 'curd', 'soft-idli', 'fruit']
+    ids = prefs.vegetarian
+      ? ['khichdi', 'dal', 'soft-lauki', 'curd', 'soft-idli', 'fruit']
+      : ['khichdi', 'dal', 'soft-lauki', 'curd', 'soft-idli', 'fruit']
   } else {
     ids = ['khichdi', 'dal', 'veg', 'curd', 'fruit']
   }
 
-  return ids.filter(safe).map((foodId) => {
+  // If dairy disliked, swap milk/curd defaults
+  const dislikes = (prefs.dislikes || []).map((d) => String(d).toLowerCase())
+  const noDairy = dislikes.some((d) => ['dairy', 'milk', 'curd', 'paneer'].includes(d))
+  if (noDairy) {
+    ids = ids.map((id) => {
+      if (id === 'curd' || id === 'milk') return prefs.vegetarian ? 'tofu' : 'dal'
+      if (id === 'liq-banana-shake') return 'liq-dal-soup'
+      return id
+    })
+  }
+
+  const unique = [...new Set(ids.filter(safe))]
+  return unique.map((foodId) => {
     const ninG = ninReferenceGrams(foodId)
     return {
       foodId,

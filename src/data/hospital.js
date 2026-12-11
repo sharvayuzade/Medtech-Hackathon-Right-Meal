@@ -5,6 +5,7 @@ import {
   isTubeRoute,
 } from './enteralNutrition'
 import { foodsForTexture, getFood, isLiquidTexture } from './foodDatabase'
+import { foodConflictsWithPrefs } from './patientPrefs'
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`
@@ -596,12 +597,27 @@ function createHospitalStore() {
     },
 
     setPatientPrefs(patientId, prefs) {
+      const patient = state.patients.find((p) => p.id === patientId)
+      const name = patient?.name || patientId
+      const next = { ...prefs, updatedAt: nowIso() }
+      const bits = []
+      if (next.vegetarian) bits.push('veg only')
+      if ((next.dislikes || []).length) bits.push(`skip ${next.dislikes.join(', ')}`)
+      if (next.spice) bits.push(`spice=${next.spice}`)
+      if (next.notes) bits.push(next.notes)
+
       state = {
         ...state,
-        patientPrefs: { ...state.patientPrefs, [patientId]: { ...prefs, updatedAt: nowIso() } },
+        patientPrefs: { ...state.patientPrefs, [patientId]: next },
       }
-      notify(['dietitian'], 'prefs', `Patient preferences updated for ${patientId}`, { patientId })
+      notify(
+        ['dietitian', 'doctor'],
+        'prefs',
+        `Patient prefs updated · ${name} Bed ${patient?.bed || '—'}: ${bits.join(' · ') || 'saved'}`,
+        { patientId },
+      )
       emit()
+      return next
     },
 
     setDoctorNotes(patientId, notes) {
@@ -698,6 +714,15 @@ function createHospitalStore() {
               error: `Cannot approve — allergy conflict: ${hit} in ${food?.name || item.foodId}`,
             }
           }
+          const prefs = state.patientPrefs[plan.patientId] || {}
+          if (!isCustom) {
+            const prefHit = foodConflictsWithPrefs(food || item.foodId, prefs)
+            if (!prefHit.ok) {
+              return {
+                error: `Cannot approve — conflicts patient prefs: ${food?.name || item.foodId} (${prefHit.reason})`,
+              }
+            }
+          }
         }
       }
 
@@ -753,6 +778,14 @@ function createHospitalStore() {
           ? `ENTERAL ${String(rx.feedingRoute || '').toUpperCase()}: ${formulaLabel} · ${ent.volumeMl} mL · ${ent.schedule || 'continuous'}${ent.rateMlHr ? ` @ ${ent.rateMlHr} mL/h` : ''}${ent.modules?.length ? ` · modules: ${ent.modules.join(', ')}` : ''} · ${plan.prepNotes || 'Flush per protocol; do not mix meds with feed'}`
           : plan.prepNotes,
         allergies: patient?.allergies || [],
+        patientPrefs: state.patientPrefs[plan.patientId]
+          ? {
+              vegetarian: !!state.patientPrefs[plan.patientId].vegetarian,
+              spice: state.patientPrefs[plan.patientId].spice || 'mild',
+              dislikes: state.patientPrefs[plan.patientId].dislikes || [],
+              notes: state.patientPrefs[plan.patientId].notes || '',
+            }
+          : null,
         prescriptionVersionId: rx.id,
         mealPlanVersionId: mealPlanId,
         prepStatus: 'pending',

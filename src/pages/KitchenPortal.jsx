@@ -254,6 +254,15 @@ export default function KitchenPortal() {
                     ALLERGY ALERT — do not serve: {t.allergies.join(', ').toUpperCase()}
                   </div>
                 ) : null}
+                {t.patientPrefs ? (
+                  <p className="kot-prefs-note">
+                    Prefs: {t.patientPrefs.vegetarian ? 'Veg only' : 'Mixed'}
+                    {t.patientPrefs.dislikes?.length
+                      ? ` · Skip ${t.patientPrefs.dislikes.join(', ')}`
+                      : ''}
+                    {t.patientPrefs.spice ? ` · spice ${t.patientPrefs.spice}` : ''}
+                  </p>
+                ) : null}
                 {t.feedType !== 'enteral' ? (
                   <p className="muted tiny kot-yield-note">
                     Uncooked = NIN/IFCT raw edible. Cooked ≈ published yield (Bognár / IDA hospital

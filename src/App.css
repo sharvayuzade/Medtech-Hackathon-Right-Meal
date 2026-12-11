@@ -1768,8 +1768,8 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.75rem;
-  width: min(1100px, 100%);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   padding: 0 0 0.65rem;
 }
 
@@ -1934,11 +1934,13 @@
 }
 
 .login-layer-facts {
-  width: min(1040px, calc(100% - 1.5rem));
+  /* same horizontal bounds as .login-layer / roles section */
+  width: min(1120px, calc(100% - 1.5rem));
   margin: 0 auto;
-  padding: 0;
+  padding: 0 0.2rem;
+  box-sizing: border-box;
   align-self: end;
-  justify-self: stretch;
+  justify-self: center;
 }
 
 .login-nutrition-banner {
@@ -1948,6 +1950,7 @@
   align-items: center;
   gap: 0.75rem 1rem;
   width: 100%;
+  box-sizing: border-box;
   min-height: 0;
   height: clamp(102px, 17vh, 132px);
   overflow: hidden;

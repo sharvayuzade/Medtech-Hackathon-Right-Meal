@@ -829,7 +829,7 @@ function createHospitalStore() {
         ),
       }
 
-      const msg = `${ticket.mealSlot} delivered to ${ticket.patientName} (${ticket.ward} Bed ${ticket.bed}) at ${attempt.timeLabel}`
+      const msg = `${ticket.patientName} received ${ticket.mealSlot} · ${ticket.ward} Bed ${ticket.bed} · confirmed by Server at ${attempt.timeLabel}`
       notify(['doctor', 'dietitian', 'kitchen'], 'delivered', msg, {
         ticketId,
         patientId: ticket.patientId,

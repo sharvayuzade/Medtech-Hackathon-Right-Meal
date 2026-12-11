@@ -30,7 +30,10 @@ import { plateIntakeLabel } from '../data/plateIntake'
 import {
   filterFoodsByPrefs,
   foodConflictsWithPrefs,
+  formatAllergyList,
+  formatWardLabel,
   prefsBannerLines,
+  prefsBannerLinesLocalized,
   scrubTrayForPrefs,
 } from '../data/patientPrefs'
 import { normalizeWeightHistory, summarizeWeightTrend } from '../data/weightTrend'
@@ -80,7 +83,7 @@ export default function DietitianPortal() {
   // Show full texture catalog; grey out pref conflicts so prefs are visible
   const liquidGroups = useMemo(() => groupLiquidFoods(textureFoods), [textureFoods])
   const softGroups = useMemo(() => groupSoftFoods(textureFoods), [textureFoods])
-  const prefLines = useMemo(() => prefsBannerLines(prefs), [prefs])
+  const prefLines = useMemo(() => prefsBannerLinesLocalized(prefs, t), [prefs, t])
 
   const [mealSlot, setMealSlot] = useState('lunch')
   const [items, setItems] = useState(() =>
@@ -363,7 +366,7 @@ export default function DietitianPortal() {
               <li key={r.id} className="dish-choice-item">
                 <div>
                   <strong>
-                    {r.patientName} · {r.ward} Bed {r.bed}
+                    {r.patientName} · {formatWardLabel(r.ward, t)} · {t('bed')} {r.bed}
                   </strong>
                   <p className="muted tiny">
                     “{r.cravingText}” → {r.foodName} · {r.mealSlot} {r.mealDate}
@@ -504,10 +507,7 @@ export default function DietitianPortal() {
                     </p>
                   ) : null}
                   <p className="muted tiny">
-                    Allergies:{' '}
-                    {(patient.allergies || []).length
-                      ? patient.allergies.join(', ')
-                      : 'none'}
+                    {t('allergies')}: {formatAllergyList(patient.allergies || [], t)}
                     {caps.note ? ` · ${caps.note}` : ''}
                     {rx.fluidLimitMlDay ? ` · Fluid ≤${rx.fluidLimitMlDay} mL/day` : ''}
                     {rx.carbCapGMeal ? ` · Carbs ≤${rx.carbCapGMeal} g/meal` : ''}

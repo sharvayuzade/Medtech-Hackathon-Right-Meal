@@ -8,6 +8,7 @@ import {
 } from '../data/dishRecommendations'
 import { PREF_DUO_QUESTIONS, prefsFromDuoAnswers } from '../data/patientQuiz'
 import { useHospital } from '../hooks/useHospital'
+import { formatAllergyList, formatWardLabel } from '../data/patientPrefs'
 import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
 
@@ -355,7 +356,7 @@ export default function PatientPortal() {
               <optgroup label="In hospital">
                 {admitted.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} · {p.ward} Bed {p.bed}
+                    {p.name} · {formatWardLabel(p.ward, t)} · {t('bed')} {p.bed}
                   </option>
                 ))}
               </optgroup>
@@ -376,14 +377,14 @@ export default function PatientPortal() {
             <strong>{patient.name}</strong>
             <span>
               {isDischarged
-                ? 'Discharged · follow home diet'
-                : `${patient.ward} · Bed ${patient.bed}`}
+                ? t('patient_discharged_home')
+                : `${formatWardLabel(patient.ward, t)} · ${t('bed')} ${patient.bed}`}
             </span>
             <span className="muted tiny">
               {patient.hospitalId}
               {patient.diagnosis ? ` · ${patient.diagnosis}` : ''}
               {(patient.allergies || []).length
-                ? ` · Allergies: ${patient.allergies.join(', ')}`
+                ? ` · ${t('allergies')}: ${formatAllergyList(patient.allergies, t)}`
                 : ''}
             </span>
           </div>

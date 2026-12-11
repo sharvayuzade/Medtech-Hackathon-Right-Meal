@@ -5,6 +5,7 @@ import PlateVisionResult from '../components/PlateVisionResult'
 import { estimateCookedPortion } from '../data/cookedYields'
 import { DISCREPANCY_REASONS, getFood } from '../data/foodDatabase'
 import { PLATE_INTAKE_OPTS, plateIntakeLabel } from '../data/plateIntake'
+import { formatWardLabel } from '../data/patientPrefs'
 import { analyzePlatePhoto, hasGeminiKey } from '../data/plateVision'
 import { useHospital } from '../hooks/useHospital'
 import { useI18n } from '../i18n/I18nContext'
@@ -245,10 +246,10 @@ export default function ServerPortal({ initialPatientId }) {
                   onClick={() => openPatient(p.id)}
                 >
                   <strong>
-                    {p.name} · Bed {p.bed}
+                    {p.name} · {t('bed')} {p.bed}
                   </strong>
                   <span>
-                    {p.ward} · {p.id}
+                    {formatWardLabel(p.ward, t)} · {p.id}
                   </span>
                 </button>
               </li>
@@ -268,7 +269,8 @@ export default function ServerPortal({ initialPatientId }) {
             <>
               <h2>{patient.name}</h2>
               <p>
-                {patient.hospitalId} · {patient.ward} Bed {patient.bed}
+                {patient.hospitalId} · {formatWardLabel(patient.ward, t)} · {t('bed')}{' '}
+                {patient.bed}
               </p>
               {rx ? (
                 <p className="status-pill">

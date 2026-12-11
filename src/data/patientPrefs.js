@@ -114,3 +114,44 @@ export function prefsBannerLines(prefs = {}) {
   if (s.notes) lines.push(s.notes)
   return lines
 }
+
+/** Localized pref chips for Doctor / Dietitian banners (`t` from useI18n). */
+export function prefsBannerLinesLocalized(prefs = {}, t = (k) => k) {
+  const s = summarizePrefs(prefs)
+  if (!s) return []
+  const lines = []
+  lines.push(s.vegetarian ? t('pref_veg_only') : t('pref_mixed'))
+  if (s.spice === 'none') lines.push(t('pref_spice_none'))
+  else if (s.spice === 'medium') lines.push(t('pref_spice_medium'))
+  else lines.push(t('pref_spice_mild'))
+  if (s.dislikes.length) {
+    const pretty = s.dislikes.map((d) => {
+      const key = `allergy_${normalizeToken(d)}`
+      const translated = t(key)
+      return translated === key ? d : translated
+    })
+    lines.push(t('pref_skip', { list: pretty.join(', ') }))
+  }
+  if (s.notes) lines.push(s.notes)
+  return lines
+}
+
+/** Ward 4C → localized “Ward 4C”; ICU-1 stays as-is. */
+export function formatWardLabel(ward, t = (k) => k) {
+  const w = String(ward || '').trim()
+  if (!w) return ''
+  const m = w.match(/^ward\s+(.+)$/i)
+  if (m) return `${t('ward')} ${m[1]}`
+  return w
+}
+
+export function formatAllergyList(allergies = [], t = (k) => k) {
+  if (!allergies.length) return t('none')
+  return allergies
+    .map((a) => {
+      const key = `allergy_${normalizeToken(a)}`
+      const translated = t(key)
+      return translated === key ? a : translated
+    })
+    .join(', ')
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import AppShell from '../components/AppShell'
 import NotificationBell from '../components/NotificationBell'
 import { getFood } from '../data/foodDatabase'
+import { formatWardLabel } from '../data/patientPrefs'
 import { COOKED_YIELD_SOURCES, estimateCookedPortion } from '../data/cookedYields'
 import { useHospital } from '../hooks/useHospital'
 import { useI18n } from '../i18n/I18nContext'
@@ -58,7 +59,7 @@ export default function KitchenPortal() {
     if (byTicket) {
       setFocusTicketId(byTicket.id)
       setToast(
-        `Opened from notification — ${byTicket.patientName} · Bed ${byTicket.bed} · ${byTicket.mealSlot}`,
+        `Opened from notification — ${byTicket.patientName} · ${tr('bed')} ${byTicket.bed} · ${byTicket.mealSlot}`,
       )
       requestAnimationFrame(() => {
         document.getElementById(`kot-${byTicket.id}`)?.scrollIntoView({
@@ -121,7 +122,7 @@ export default function KitchenPortal() {
             {pendingDishHolds.map((r) => (
               <li key={r.id}>
                 <strong>
-                  {r.patientName} · Bed {r.bed} · {r.mealSlot}
+                  {r.patientName} · {tr('bed')} {r.bed} · {r.mealSlot}
                 </strong>
                 : wants {r.selectedDishNames.join(', ')} — status pending validation
               </li>
@@ -164,7 +165,7 @@ export default function KitchenPortal() {
             {fulfillQueue.map((t) => (
               <li key={t.id}>
                 <strong>
-                  {t.patientName} · Bed {t.bed} · {t.mealSlot}
+                  {t.patientName} · {tr('bed')} {t.bed} · {t.mealSlot}
                 </strong>
                 : {t.discrepancyReason || 'Not all food delivered'}{' '}
                 <button
@@ -199,10 +200,11 @@ export default function KitchenPortal() {
                 <header>
                   <div>
                     <strong>
-                      {t.patientName} · Bed {t.bed}
+                      {t.patientName} · {tr('bed')} {t.bed}
                     </strong>
                     <p>
-                      {t.ward} · {t.mealDate} · {t.mealSlot} · {t.dietCategory}
+                      {formatWardLabel(t.ward, tr)} · {t.mealDate} · {t.mealSlot} ·{' '}
+                      {t.dietCategory}
                       {t.feedType === 'enteral'
                         ? ` · ENTERAL ${String(t.feedingRoute || '').toUpperCase()}`
                         : ''}
@@ -348,7 +350,8 @@ export default function KitchenPortal() {
           <ul className="history-list">
             {openShortages.map((r) => (
               <li key={r.id}>
-                {r.timeLabel}: {r.patientName} Bed {r.bed} · {r.foodName || 'item'} — {r.note}{' '}
+                {r.timeLabel}: {r.patientName} {tr('bed')} {r.bed} · {r.foodName || 'item'} —{' '}
+                {r.note}{' '}
                 <em>(waiting on dietitian)</em>
               </li>
             ))}
@@ -382,7 +385,7 @@ export default function KitchenPortal() {
           >
             <h3>Report shortage</h3>
             <p className="muted">
-              {shortageFor.patientName} · Bed {shortageFor.bed} · {shortageFor.mealSlot}
+              {shortageFor.patientName} · {tr('bed')} {shortageFor.bed} · {shortageFor.mealSlot}
             </p>
             <label>
               Missing / short item

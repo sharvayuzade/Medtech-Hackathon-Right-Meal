@@ -12,7 +12,11 @@ import {
   TEXTURES,
 } from '../data/foodDatabase'
 import { plateIntakeLabel } from '../data/plateIntake'
-import { prefsBannerLines } from '../data/patientPrefs'
+import {
+  formatAllergyList,
+  formatWardLabel,
+  prefsBannerLinesLocalized,
+} from '../data/patientPrefs'
 import { useHospital } from '../hooks/useHospital'
 import { useI18n } from '../i18n/I18nContext'
 import { useNavFocus } from '../NavFocusContext'
@@ -59,8 +63,10 @@ export default function DoctorPortal() {
   const intakes = (trayIntakes || []).filter((r) => r.patientId === patient?.id)
   const notes = doctorNotes[patient?.id] || { rxHistoryNote: '', deliveryNote: '' }
   const prefs = patientPrefs[patient?.id] || {}
-  const prefLines = prefsBannerLines(prefs)
-  const openTickets = kitchenTickets.filter((t) => !t.superseded && t.prepStatus !== 'delivered')
+  const prefLines = prefsBannerLinesLocalized(prefs, t)
+  const openTickets = kitchenTickets.filter(
+    (ticket) => !ticket.superseded && ticket.prepStatus !== 'delivered',
+  )
   const yesToday = deliveryAttempts.filter((d) => d.result === 'yes').length
   const noToday = deliveryAttempts.filter((d) => d.result === 'no').length
 
@@ -142,7 +148,7 @@ export default function DoctorPortal() {
                 >
                   <strong>{p.name}</strong>
                   <span>
-                    {p.hospitalId} · {p.ward} · {t('bed')} {p.bed}
+                    {p.hospitalId} · {formatWardLabel(p.ward, t)} · {t('bed')} {p.bed}
                   </span>
                 </button>
               </li>
@@ -158,16 +164,18 @@ export default function DoctorPortal() {
                 <div>
                   <h2>{patient.name}</h2>
                   <p>
-                    {patient.hospitalId} · {patient.ward} Bed {patient.bed} · {patient.diagnosis}
+                    {patient.hospitalId} · {formatWardLabel(patient.ward, t)} · {t('bed')}{' '}
+                    {patient.bed} · {patient.diagnosis}
                   </p>
                   <p className="muted">
-                    {t('allergies')}: {(patient.allergies || []).join(', ') || t('none')} ·{' '}
+                    {t('allergies')}: {formatAllergyList(patient.allergies || [], t)} ·{' '}
                     {patient.weightKg} kg
                   </p>
                 </div>
                 {active ? (
                   <span className="status-pill ok">
-                    Active Rx v{active.version}: {active.dietCategory} / oral={active.oralIntakeStatus}
+                    {t('doctor_active_rx', { version: active.version })}: {active.dietCategory} /
+                    oral={active.oralIntakeStatus}
                   </span>
                 ) : (
                   <span className="status-pill">{t('doctor_no_rx')}</span>

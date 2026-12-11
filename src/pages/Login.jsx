@@ -37,20 +37,6 @@ export default function Login() {
           <br />
           <em>coordination</em>
         </h1>
-        <p>
-          Private-hospital bridge: Doctor → Dietitian → Kitchen → Server QR → Patient feedback.
-          Frontend demo with simulated notifications.
-        </p>
-        <div className="demo-path panel">
-          <strong>Demo path (Meera Iyer · CKD)</strong>
-          <ol>
-            <li>Doctor — create renal Rx (oral allowed)</li>
-            <li>Dietitian — approve lunch plan</li>
-            <li>Kitchen — preparing → prepared → handed</li>
-              <li>Server — scan bed/case-file QR (or open p-meera), tick tray, YES</li>
-            <li>Patient — feedback → Dietitian inbox</li>
-          </ol>
-        </div>
       </section>
 
       <aside className="login-panel">
